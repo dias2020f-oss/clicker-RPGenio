@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Clicker Mode RPG: Ultimate</title>
+<meta content="Clicker Mode RPG: Ultimate — um jogo clicker RPG com combate, inventário, habilidades, classes, mascotes e fendas abissais." name="description">
+<meta content="Clicker Mode RPG: Ultimate" property="og:title">
+<meta content="Clicker Mode RPG: Ultimate — combate, inventário, habilidades, classes, mascotes e fendas abissais." property="og:description"/>
+<meta content="website" property="og:type"/>
+<link href="style.css" rel="stylesheet"/>
+    <style id="dynamic-theme"></style>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&amp;family=Press+Start+2P&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .tooltip { position: relative; display: inline-block; cursor: help; border-bottom: 1px dotted #888; }
+        .tooltip .tooltiptext { visibility: hidden; width: max-content; min-width: 150px; background-color: rgba(0,0,0,0.9); color: #fff; text-align: left; border-radius: 6px; padding: 10px; position: absolute; z-index: 1000; bottom: 125%; left: 0%; border: 1px solid #e67e22; opacity: 0; transition: opacity 0.3s; font-size: 11px; line-height:1.4; pointer-events: none; }
+        .tooltip .tooltiptext::after { content: ""; position: absolute; top: 100%; left: 10px; border-width: 5px; border-style: solid; border-color: #e67e22 transparent transparent transparent; }
+        .tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
+        .color-pos { color: #2ecc71; }
+        .color-neg { color: #e74c3c; }
+    </style>
+</meta></meta>    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.js"></script>
+</head>
+<body>
+<!-- Tela de carregamento -->
+<div id="loading-screen">
+<div id="loading-content">
+<div class="loading-logo">🎮</div>
+<h1 class="loading-title">CLICKER MODE</h1>
+<h2 class="loading-subtitle">RPG: ULTIMATE</h2>
+<div class="loading-bar-bg"><div class="loading-bar-fill" id="loading-bar"></div></div>
+<p>Carregando Clicker Mode...</p>
+</div>
+</div>
+<!-- Container de Toasts -->
+<div id="toast-container"></div>
+<!-- Splash Screen -->
+<div id="splash-screen" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; flex-direction: column; justify-content: center; align-items: center;">
+<img alt="Clicker Modes" src="img/inicio/splash.png" style="max-width: 80%; max-height: 80%; object-fit: contain; border-radius: 10px; box-shadow: 0 0 30px #7b4fff, 0 0 60px #00cfff;"/>
+<p style="color: #fff; margin-top: 20px; font-family: 'Outfit', sans-serif; letter-spacing: 3px; text-transform: uppercase; font-weight: 800;">Clicker Mode</p>
+</div>
+<!-- Tela Inicial -->
+<div id="start-screen" style="display:none;">
+<div class="settings-card" id="start-content" style="text-align: center; max-width: 400px; margin: 0 auto; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--color-surface); padding: 30px; border-radius: 10px; border: 2px solid var(--color-primary); z-index: 1000;">
+<h2>Bem-vindo ao Clicker Mode</h2>
+<p>Por favor, insira o seu nome de herói:</p>
+<input id="player-name-input" placeholder="Seu Nome" style="width: 100%; padding: 10px; margin: 15px 0; border-radius: 5px; border: 1px solid #555; background: #222; color: #fff; font-family: inherit; font-size: 16px;" type="text"/>
+<button class="btn-primary" onclick="startGameSession()" style="width: 100%; padding: 15px;">Iniciar Aventura</button>
+</div>
+</div>
+<div class="mobile-layout" id="app-container" style="display:none;">
+<header id="mobile-hud">
+<div class="hud-top">
+<div class="hud-profile">
+<span id="mobile-hero-name" style="font-weight: bold; color: var(--color-primary);">Herói</span>
+<span class="hud-lv">Lv <span id="mobile-hero-lv">1</span></span>
+</div>
+<div class="hud-currencies">
+<span class="gold">💰 <span id="mobile-hero-zeny">0</span></span>
+<span class="diamond" id="mobile-prestige-container" style="display:none;">💎 <span id="mobile-prestige-points">0</span></span>
+</div>
+</div>
+<div class="hud-bars">
+<div class="bar-group">
+<div class="bar-bg"><div class="bar-fill hp-fill" id="mobile-hp-bar"></div></div>
+<div class="bar-label"><span id="mobile-hp">100</span>/<span id="mobile-max-hp">100</span></div>
+</div>
+<div class="bar-group">
+<div class="bar-bg"><div class="bar-fill mp-fill" id="mobile-mp-bar"></div></div>
+<div class="bar-label"><span id="mobile-mp">50</span>/<span id="mobile-max-mp">50</span></div>
+</div>
+<div class="bar-group">
+<div class="bar-bg"><div class="bar-fill exp-fill" id="mobile-exp-bar"></div></div>
+<div class="bar-label"><span id="mobile-exp">0</span>/<span id="mobile-next-exp">100</span></div>
+</div>
+</div>
+</header>
+
+<!-- Navegação Lateral -->
+<nav id="sidebar" style="display: none !important;">
+<button class="nav-btn active" onclick="switchTab('inventory')" title="Inventário">🎒</button>
+<button class="nav-btn" onclick="switchTab('gems')" title="Pedras e Runas">💎</button>
+<button class="nav-btn" onclick="switchTab('shop')" title="Vendinha (Loja)">🏪</button>
+<button class="nav-btn" onclick="switchTab('attributes')" title="Atributos">📈</button>
+<button class="nav-btn" onclick="switchTab('forge')" title="Forja">🔨</button>
+<button class="nav-btn" onclick="switchTab('alchemy')" title="Alquimia">🧪</button>
+<button class="nav-btn" onclick="switchTab('guild')" title="Guilda de Heróis">🛡️</button>
+<button class="nav-btn" onclick="switchTab('classes')" title="Classes">🎓</button>
+<button class="nav-btn" id="nav-passives" onclick="switchTab('passives')" style="display:none;" title="Árvore Passiva">🌳</button>
+<button class="nav-btn" onclick="switchTab('skills')" title="Habilidades">✨</button>
+<button class="nav-btn" id="nav-pets" onclick="switchTab('pets')" style="display:none;" title="Mascotes">🐾</button>
+<button class="nav-btn" onclick="switchTab('album')" title="Álbum de Coleção">📖</button>
+<button class="nav-btn" onclick="switchTab('dungeons')" title="Dungeons">⚔️</button>
+<button class="nav-btn" onclick="switchTab('rifts')" title="Fendas Abissais">🌀</button>
+<button class="nav-btn" id="nav-xpdungeon" onclick="switchTab('xpdungeon')" style="display:none;" title="Masmorra de XP">🌟</button>
+<button class="nav-btn" id="nav-tower" onclick="switchTab('tower')" style="display:none;" title="Torre Infinita">🗼</button>
+<button class="nav-btn" id="nav-arena" onclick="switchTab('arena')" style="display:none;" title="Arena de Torneio">🏟️</button>
+<button class="nav-btn" id="nav-universal-maps" onclick="switchTab('universal')" style="display: none;" title="Mapas Universais">🌌</button>
+<button class="nav-btn" onclick="switchTab('tavern')" title="Taverna (Missões)">🍻</button>
+<button class="nav-btn" onclick="switchTab('expeditions')" title="Expedições">🗺️</button>
+<button class="nav-btn" onclick="switchTab('city')" title="Praça Central">🏰</button>
+<button class="nav-btn" onclick="switchTab('blacksmith')" title="Refinaria">⚒️</button>
+<button class="nav-btn" onclick="switchTab('bestiary')" title="Bestiário">📚</button>
+<button class="nav-btn" id="nav-monster-select" onclick="switchTab('monster-select')" style="display: none;" title="Seleção de Monstros">🎯</button>
+<button class="nav-btn" onclick="switchTab('achievements')" title="Conquistas">🏆</button>
+<button class="nav-btn" id="nav-legacy" onclick="switchTab('legacy')" style="display:none;" title="Legado">🌟</button>
+<button class="nav-btn" onclick="switchTab('artifacts')" title="Artefatos">💍</button>
+<button class="nav-btn" onclick="switchTab('history')" title="Histórico de Bônus">📜</button>
+<button class="nav-btn" onclick="switchTab('ranking')" title="Ranking Local">🏅</button>
+<button class="nav-btn" id="nav-prestige-shop" onclick="switchTab('prestige-shop')" title="Loja de Prestígio">💎</button>
+<button class="nav-btn" onclick="switchTab('easter-egg')" title="Easter Egg">🥚</button>
+<button class="nav-btn" onclick="switchTab('settings')" title="Configurações">⚙️</button>
+</nav>
+<!-- Área Principal de Conteúdo -->
+<div id="content-container">
+<!-- Painel Esquerdo: Gestão (Abas) -->
+<main id="management-panel" style="width: 100%;"><div class="tab-pane active" id="tab-combat"><aside id="combat-panel" style="width: 100%; height: 100%; position: relative;">
+<div id="combo-display">0x COMBO!</div>
+<div id="combo-buff-display" style="display:none; position: absolute; top: 140px; right: 20px; font-weight: bold; text-shadow: 1px 1px 2px #000; z-index: 10; border-radius: 5px; padding: 2px 8px; font-size: 14px;">+0% Dano</div>
+<!-- Indicador de Frenesi -->
+<div id="frenzy-display">
+<span class="frenzy-label" id="frenzy-label-text">🔥 FRENESI!</span>
+<div class="frenzy-timer-bar"><div class="frenzy-timer-fill" id="frenzy-timer-fill" style="width:100%"></div></div>
+</div>
+<!-- Modo AFK / Bateria -->
+<div id="afk-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:black; z-index:9999; flex-direction:column; justify-content:center; align-items:center; color:#555;" onclick="toggleAFKMode()">
+    <div style="font-size:30px; margin-bottom:20px;">🌙 MODO AFK ATIVO</div>
+    <div style="font-size:16px;">Toque em qualquer lugar para despertar</div>
+</div>
+<div id="profession-node" style="display:none; position:absolute; top:40%; left:50%; transform:translate(-50%,-50%); z-index:50; font-size:40px; cursor:pointer; text-shadow: 0 0 10px rgba(255,255,255,0.8);" onclick="gatherProfessionNode()"></div>
+<!-- Overlay de Batalha Pausada -->
+<div id="battle-pause-overlay">
+<div class="pause-title">⏸ BATALHA PAUSADA</div>
+<div class="pause-sub">Volte ao combate para continuar</div>
+</div>
+<!-- Topo: Informações do Mapa -->
+<div id="map-header">
+<div class="map-info" style="flex: 1; margin-right: 15px;">
+<span id="map-name">Floresta Silvestre</span>
+<div id="weather-display" style="color: #3498db; font-size: 11px; font-weight: bold;">🌤 Clima: Limpo</div>
+<div id="event-banner" style="display:none; background: #e74c3c; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 3px; margin-top: 3px; font-weight: bold; width: fit-content; border: 1px solid #c0392b;">⭐ Evento: <span id="event-banner-text"></span></div>
+<button id="world-event-btn" onclick="activateWorldEvent()" style="display:none; width: 100%; background: #f39c12; color: #fff; padding: 5px; font-size: 11px; border-radius: 3px; margin-top: 5px; font-weight: bold; border: 1px solid #d35400; cursor:pointer;">🎁 Evento Global Disponível! Clique para ativar!</button>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;" id="map-progress-container">
+<div class="bar-bg" style="margin-bottom: 0; flex: 1;"><div class="bar-fill" id="map-progress-bar" style="background-color: #f1c40f; width: 0%;"></div></div>
+<span id="map-progress" style="font-size: 10px;">0/20</span>
+</div>
+</div>
+<div class="map-actions">
+<button id="btn-show-map" onclick="showMainMap()" title="Mapa Principal">🗺️</button>
+<button id="btn-auto-nav" onclick="toggleAutoNav()" title="Auto-Avançar Mapa" style="filter: grayscale(100%);">🚀</button>
+<button disabled="" id="btn-prev-map" onclick="changeMap(-1)">◀</button>
+<button disabled="" id="btn-next-map" onclick="changeMap(1)">▶</button>
+</div>
+</div>
+<!-- Meio: Arena do Monstro -->
+<div id="monster-arena" style="position: relative;">
+            <div id="dps-meter"><span id="dps-meter-val">DPS: 0 | Pico: 0</span></div>
+            <div id="dual-battle-icon">🤝 Dupla Ativa (Dano x2)</div>
+            <button id="btn-parry" onclick="triggerParry()">🛡️ PARRY (Esquiva)</button>
+<!-- Textos de Combate Flutuantes -->
+<div id="fct-container" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; overflow: hidden;"></div>
+<!-- Avatar do Jogador e Mascote -->
+<div class="player-avatar-container" id="player-avatar-container">
+<div class="player-avatar avatar-idle" id="player-avatar"></div>
+<div class="pet-idle" id="pet-avatar" style="display:none; font-size: 32px; position:absolute; bottom: 0; right: -35px;"></div>
+</div>
+<div class="monster-stats-top">
+<div>
+<strong id="monster-name">Kipis do Bosque</strong>
+<span id="monster-lv">[Lv 1]</span>
+<span id="monster-element" style="font-size: 12px; color: #aaa;">(Neutro)</span>
+<span class="badge" id="monster-progress-counter">1/3</span>
+<span id="kill-combo-display" style="display: none; color: #ffeb3b; font-weight: bold; margin-left: 5px; text-shadow: 0 0 5px #f39c12; animation: comboPulse 0.5s ease-out;"></span>
+</div>
+</div>
+<div class="monster-image-container" style="margin: 0 auto; position: relative;" id="monster-image-container"
+     onclick="handleMonsterClick(event)"
+     ontouchstart="startChargeAttack(event)"
+     ontouchend="endChargeAttack(event)"
+     ontouchmove="handleMonsterTouchMove(event)">
+<div id="monster-sprite" onclick="manualAttack()" style="font-size: 150px; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; cursor: pointer; user-select: none;">
+</div>
+<!-- Barra de Carga -->
+<div id="charge-bar-container">
+<div id="charge-bar-label">⚡ CARREGANDO...</div>
+<div id="charge-bar-bg"><div id="charge-bar-fill"></div></div>
+</div>
+<div id="effect-container"></div>
+</div>
+<div class="monster-hp-container">
+<div class="hp-bar-bg"><div class="hp-bar-fill" id="monster-hp-bar"></div></div>
+<div class="hp-text"><span id="monster-hp">100</span>%</div>
+</div>
+</div>
+<!-- Action Bar V2: Poções | Skills | Botão de Ataque -->
+<div id="battle-log"></div>
+<div class="action-bar-v2">
+  <div class="v2-left">
+    <div class="quickslot" id="quickslot-potion1-left" onclick="useEquippedPotion('potion1')" title="Poção HP"><span style="font-size:11px;color:#888;">P1</span></div>
+    <div class="quickslot" id="quickslot-potion2-left" onclick="useEquippedPotion('potion2')" title="Poção MP"><span style="font-size:11px;color:#888;">P2</span></div>
+    <button class="btn-auto-v2" id="btn-auto" onclick="toggleAutoAttack()">🤖<br><span>AUTO</span></button>
+  </div>
+  <div class="v2-skills">
+    <div class="skill-slot" id="qskill-0" onclick="useEquippedSkill(0)" title="Habilidade 1"></div>
+    <div class="skill-slot" id="qskill-1" onclick="useEquippedSkill(1)" title="Habilidade 2"></div>
+    <div class="skill-slot" id="qskill-2" onclick="useEquippedSkill(2)" title="Habilidade 3"></div>
+    <div class="skill-slot" id="qskill-3" onclick="useEquippedSkill(3)" title="Habilidade 4"></div>
+    <div class="skill-slot" id="qskill-4" onclick="useEquippedSkill(4)" title="Habilidade 5"></div>
+    <div class="skill-slot" id="qskill-5" onclick="useEquippedSkill(5)" title="Habilidade 6"></div>
+  </div>
+  <div class="v2-right">
+    <button class="btn-ultimate-v2" id="btn-ultimate" onclick="useUltimate()" title="Ultimate" style="display:none; position:relative;">🌟<div id="ultimate-cd-overlay" style="position:absolute; bottom:0; left:0; width:100%; height:0%; background:rgba(0,0,0,0.6); pointer-events:none;"></div></button>
+    <button class="btn-attack-v2" id="btn-attack" onclick="manualAttack()" title="Atacar">⚔️</button>
+  </div>
+</div>
+<!-- Fundo: Painel de Controle e Status do Jogador -->
+
+</aside></div>
+<!-- ABA: INVENTÁRIO -->
+<div class="tab-pane" id="tab-inventory">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+<h2 class="section-title" style="margin-bottom: 0;">🎒 Inventário &amp; Equipamentos</h2>
+<span id="inventory-capacity" style="font-size: 14px; color: var(--color-text-muted);">0 / 500</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+<button class="btn-danger" onclick="sellAllTrash()" style="font-size: 12px; padding: 6px 12px; border-radius: 20px;">🗑️ Vender Lixo</button>
+<label style="font-size: 12px; display: flex; align-items: center; gap: 5px; color: var(--color-text-muted);">
+<input type="checkbox" id="auto-sell-trash" onchange="toggleAutoSellTrash()"> Vender Auto
+</label>
+</div>
+<div id="inventory-filters" style="display: flex; gap: 5px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px;" class="shop-category-bar">
+    <button class="filter-btn active" id="btn-filt-all" onclick="setInvFilter('all')">🛒 Todos</button>
+    <button class="filter-btn" id="btn-filt-rare" onclick="setInvFilter('rare')">🔵 Raros+</button>
+    <button class="filter-btn" id="btn-filt-epic" onclick="setInvFilter('epic')">🟣 Épicos+</button>
+    <button class="filter-btn" id="btn-filt-fav" onclick="setInvFilter('fav')">⭐ Favoritos</button>
+</div>
+<h3 style="font-size: 12px; color: var(--color-secondary); margin-bottom: 5px;">Equipamentos</h3>
+<div style="display:flex; justify-content:space-between; margin-bottom:10px; gap: 5px;">
+    <button class="btn-secondary" style="flex:1; padding:5px; font-size:12px;" onclick="saveLoadout(1)">💾 Loadout 1</button>
+    <button class="btn-primary" style="flex:1; padding:5px; font-size:12px;" onclick="loadLoadout(1)">📥 Carregar 1</button>
+    <button class="btn-secondary" style="flex:1; padding:5px; font-size:12px;" onclick="saveLoadout(2)">💾 Loadout 2</button>
+    <button class="btn-primary" style="flex:1; padding:5px; font-size:12px;" onclick="loadLoadout(2)">📥 Carregar 2</button>
+</div>
+<div class="equipment-slots">
+<div class="equip-slot" id="slot-helmet" onclick="unequipItem('helmet')">
+<span class="slot-label">Elmo</span>
+<div class="slot-content">Nenhum</div>
+</div>
+<div class="equip-slot" id="slot-armor" onclick="unequipItem('armor')">
+<span class="slot-label">Armadura</span>
+<div class="slot-content">Nenhuma</div>
+</div>
+<div class="equip-slot" id="slot-weapon" onclick="unequipItem('weapon')">
+<span class="slot-label">Arma</span>
+<div class="slot-content">Nenhuma</div>
+</div>
+<div class="equip-slot" id="slot-shield" onclick="unequipItem('shield')">
+<span class="slot-label">Escudo</span>
+<div class="slot-content">Nenhum</div>
+</div>
+<div class="equip-slot" id="slot-garment" onclick="unequipItem('garment')">
+<span class="slot-label">Capa</span>
+<div class="slot-content">Nenhuma</div>
+</div>
+<div class="equip-slot" id="slot-boots" onclick="unequipItem('boots')">
+<span class="slot-label">Botas</span>
+<div class="slot-content">Nenhuma</div>
+</div>
+<div class="equip-slot" id="slot-acc1" onclick="unequipItem('acc1')">
+<span class="slot-label">Acessório 1</span>
+<div class="slot-content">Nenhum</div>
+</div>
+<div class="equip-slot" id="slot-acc2" onclick="unequipItem('acc2')">
+<span class="slot-label">Acessório 2</span>
+<div class="slot-content">Nenhum</div>
+</div>
+</div>
+<h3 style="font-size: 12px; color: var(--color-primary); margin-top: 15px; margin-bottom: 5px;">Poções Automáticas</h3>
+<p style="font-size: 10px; color: var(--color-text-muted); margin-bottom: 10px;">Equipe poções aqui. Elas serão usadas automaticamente quando seu HP/MP ficar abaixo de 30%.</p>
+<div class="equipment-slots" style="grid-template-columns: repeat(2, 1fr);">
+<div class="equip-slot potion-slot" id="slot-potion1" onclick="unequipItem('potion1')">
+<span class="slot-label">Poção HP</span>
+<div class="slot-content">Vazio</div>
+</div>
+<div class="equip-slot potion-slot" id="slot-potion2" onclick="unequipItem('potion2')">
+<span class="slot-label">Poção MP</span>
+<div class="slot-content">Vazio</div>
+</div>
+</div>
+<div class="inventory-filters" style="margin-top: 20px;">
+<button class="filter-btn active" onclick="filterInventory('all')">Todos</button>
+<button class="filter-btn" onclick="filterInventory('weapon')">Armas</button>
+<button class="filter-btn" onclick="filterInventory('shield')">Escudos</button>
+<button class="filter-btn" onclick="filterInventory('helmet')">Elmos</button>
+<button class="filter-btn" onclick="filterInventory('armor')">Armaduras</button>
+<button class="filter-btn" onclick="filterInventory('garment')">Capas</button>
+<button class="filter-btn" onclick="filterInventory('boots')">Botas</button>
+<button class="filter-btn" onclick="filterInventory('accessory')">Acessórios</button>
+<button class="filter-btn" onclick="filterInventory('consumable')">Consumíveis</button>
+<button class="filter-btn" onclick="filterInventory('material')">Materiais</button>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0;">
+<div>
+<button class="btn-primary" onclick="selectAllVisibleInventory()" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;">☑️ Selecionar Todos</button>
+<button class="btn-danger" onclick="sellSelectedItems()" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;">💰 Vender Selecionados</button>
+</div>
+<div class="capacity-indicator">Capacidade: <span id="inv-count">0</span>/<span id="inv-cap">500</span></div>
+</div>
+<div class="grid-container" id="inventory-grid">
+<!-- Preenchido via JS -->
+</div>
+
+</div>
+<!-- ABA: PEDRAS E RUNAS -->
+<div class="tab-pane" id="tab-gems">
+<h2 class="section-title">💎 Pedras e Runas</h2>
+  <!-- Sub-abas -->
+  <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;">
+    <button class="gem-tab-btn active" id="gem-tab-btn-embed" onclick="switchGemTab('embed')">💍 Encrustamento</button>
+    <button class="gem-tab-btn" id="gem-tab-btn-power" onclick="switchGemTab('power')">⚡ Pedras de Poder</button>
+    <button class="gem-tab-btn" id="gem-tab-btn-rune" onclick="switchGemTab('rune')">🔮 Runas</button>
+    <button class="gem-tab-btn" id="gem-tab-btn-fuse" onclick="switchGemTab('fuse')">🔥 Fundir Pedras</button>
+  </div>
+
+  <!-- Aba 1: Encrustamento em equipamentos -->
+  <div id="gem-pane-embed" class="gem-pane">
+    <p style="font-size:11px;color:var(--color-text-muted);margin-bottom:10px;">
+      💎 Pedras obtidas de monstros. Encrustar em equipamentos para ganhar bônus permanentes.
+    </p>
+    <h3 style="font-size:12px;color:#a29bfe;margin-bottom:8px;">Pedras no Inventário</h3>
+    <div id="gem-inventory-grid" class="gems-grid" style="margin-bottom:18px;"></div>
+    <h3 style="font-size:12px;color:#a29bfe;margin-bottom:8px;">⚔️ Slots de Pedra nos Equipamentos</h3>
+    <div id="gem-equip-slots" style="margin-bottom:12px;"></div>
+    <div id="gem-insert-panel" style="display:none;margin-top:12px;padding:12px;background:rgba(0,0,0,0.7);border:1px solid #555;border-radius:8px;">
+      <h4 style="color:#a29bfe;margin-bottom:8px;">Escolha a pedra para encrustar:</h4>
+      <div id="gem-insert-list" class="gems-grid"></div>
+      <button class="btn-secondary" style="margin-top:8px;width:100%;" onclick="document.getElementById('gem-insert-panel').style.display='none'">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Aba 2: Pedras de Poder (grade 9 slots passivos) -->
+  <div id="gem-pane-power" class="gem-pane" style="display:none;">
+    <p style="font-size:11px;color:var(--color-text-muted);margin-bottom:12px;">
+      ⚡ Encaixe até 9 Pedras de Poder na grade para ativar bônus passivos globais.
+    </p>
+    <div id="power-stone-board" class="power-board"></div>
+    <h3 style="font-size:12px;color:#f1c40f;margin:14px 0 8px;">Pedras de Poder Disponíveis</h3>
+    <div id="power-stone-inventory" class="gems-grid"></div>
+  </div>
+
+  <!-- Aba 3: Runas especiais -->
+  <div id="gem-pane-rune" class="gem-pane" style="display:none;">
+    <p style="font-size:11px;color:var(--color-text-muted);margin-bottom:12px;">
+      🔮 Runas são especiais e ficam em painel próprio. Máx 6 runas ativas simultaneamente.
+    </p>
+    <div id="rune-board" class="rune-board"></div>
+    <h3 style="font-size:12px;color:#fd79a8;margin:14px 0 8px;">Runas Disponíveis</h3>
+    <div id="rune-inventory" class="gems-grid"></div>
+  </div>
+
+  <!-- Aba 4: Fusão de pedras -->
+  <div id="gem-pane-fuse" class="gem-pane" style="display:none;">
+    <p style="font-size:11px;color:var(--color-text-muted);margin-bottom:12px;">
+      🔥 Funda 3 pedras da mesma raridade para obter 1 pedra de raridade superior.
+    </p>
+    <div id="gem-fuse-panel"></div>
+  </div>
+</div>
+<!-- ABA: ATRIBUTOS -->
+<div class="tab-pane" id="tab-attributes">
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<h2 class="section-title">📈 Atributos e Status</h2>
+<div>
+<button class="btn-primary" onclick="showLegacyPanel()" style="font-size: 12px; padding: 5px; margin-right: 5px; background-color: #9b59b6;">🌟 Legado</button>
+<button class="btn-primary" onclick="prestige()" style="font-size: 12px; padding: 5px;" title="Requer Nível 100+">Reborn</button>
+</div>
+</div>
+<div style="margin-top:10px; margin-bottom: 10px; text-align:center;">
+  <label for="title-select" style="color:var(--color-primary); font-size:14px; font-weight:bold;">TÍTULO: </label>
+  <select id="title-select" onchange="equipTitle(this.value)" style="background:var(--bg-panel); color:var(--color-text); padding:4px; border:1px solid #444; border-radius:4px;">
+    <option value="">Sem Título</option>
+  </select>
+  <div id="title-bonus-desc" style="font-size:12px; color:var(--color-secondary); margin-top:4px;"></div>
+</div>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 5px;">Pontos Disponíveis: <span class="gold" id="hero-points-tab">0</span></p>
+<p id="prestige-display" style="color: var(--color-primary); text-align: center; margin-bottom: 5px; font-size: 12px; display: none;">Nível de Prestígio: <span id="hero-prestige">0</span> (+<span id="hero-prestige-bonus">0</span>% Dano Global)</p>
+<p id="purple-stars-display" style="color: #9b59b6; text-align: center; margin-bottom: 5px; font-size: 13px; font-weight: bold; display: none;">⭐ Estrelas Roxas: <span id="hero-purple-stars">0</span> (+<span id="hero-purple-stars-bonus">0</span>% Status e Ganhos Globais)</p>
+<p id="xp-penalty-display" style="color: #e67e22; text-align: center; margin-bottom: 15px; font-size: 11px; display: none;"></p>
+<div class="settings-card" id="attributes-list">
+<!-- Preenchido via JS -->
+</div>
+
+<!-- Painel de Status Final Calculado -->
+<div class="settings-card status-final-panel" style="margin-top: 12px;">
+  <div class="status-final-title">⚔️ Status Final Calculado</div>
+  <div class="status-final-grid">
+    <div class="sf-item"><span class="sf-label">⚔️ ATK</span><span class="sf-val" id="sf-atk">—</span></div>
+    <div class="sf-item"><span class="sf-label">🔮 MATK</span><span class="sf-val" id="sf-matk">—</span></div>
+    <div class="sf-item"><span class="sf-label">🛡️ DEF</span><span class="sf-val" id="sf-def">—</span></div>
+    <div class="sf-item"><span class="sf-label">💨 ESQUIVA</span><span class="sf-val" id="sf-flee">—</span></div>
+    <div class="sf-item"><span class="sf-label">🎯 ACERTO</span><span class="sf-val" id="sf-hit">—</span></div>
+    <div class="sf-item"><span class="sf-label">💥 CRÍTICO</span><span class="sf-val" id="sf-cri">—</span></div>
+    <div class="sf-item"><span class="sf-label">🍀 SORTE</span><span class="sf-val" id="sf-luk">—</span></div>
+    <div class="sf-item"><span class="sf-label">❤️ HP Máx</span><span class="sf-val" id="sf-maxhp">—</span></div>
+    <div class="sf-item"><span class="sf-label">💧 MP Máx</span><span class="sf-val" id="sf-maxmp">—</span></div>
+    <div class="sf-item"><span class="sf-label">🌟 XP Bônus</span><span class="sf-val sf-bonus" id="sf-xpmult">—</span></div>
+    <div class="sf-item"><span class="sf-label">💰 Zeny Bônus</span><span class="sf-val sf-bonus" id="sf-zenymult">—</span></div>
+    <div class="sf-item"><span class="sf-label">🩸 Roubo Vida</span><span class="sf-val sf-bonus" id="sf-lifesteal">—</span></div>
+    <div class="sf-item"><span class="sf-label">💜 Roubo Mana</span><span class="sf-val sf-bonus" id="sf-mpsteal">—</span></div>
+    <div class="sf-item"><span class="sf-label">⚡ Dano Crit</span><span class="sf-val sf-bonus" id="sf-critdmg">—</span></div>
+    <div class="sf-item"><span class="sf-label">🏆 Prestígio</span><span class="sf-val sf-bonus" id="sf-prestige">—</span></div>
+  </div>
+</div>
+</div>
+<!-- FIM: tab-attributes -->
+<!-- ABA: ALQUIMIA -->
+<div class="tab-pane" id="tab-alchemy">
+<h2 class="section-title">🧪 Sistema de Alquimia</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Combine materiais para criar poções poderosas!</p>
+<div class="grid-container" id="alchemy-grid">
+<!-- Filled via JS -->
+</div>
+</div>
+
+<!-- ABA: GUILDA -->
+<div class="tab-pane" id="tab-guild">
+<h2 class="section-title">🛡️ Guilda de Heróis</h2>
+            <button class="btn-primary" onclick="startDualBattle()" style="width:100%; margin-bottom: 15px; padding: 10px;">🤝 Convocar Dupla (1 min) - NOVO</button>
+            <button class="btn-action" style="width:100%; padding: 10px; background:#8e44ad;" onclick="startExpedition()">🗺️ Enviar Expedição Offline (8h)</button>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Recrute heróis para causar dano passivo no combate!</p>
+<div style="text-align: center; margin-bottom: 15px;">
+    <strong>Poder Total da Guilda:</strong> <span id="guild-total-power" style="color:var(--color-primary);">0</span> DPS Passivo
+</div>
+<div class="grid-container" id="guild-grid">
+<!-- Filled via JS -->
+</div>
+</div>
+<!-- ABA: LEGADO -->
+<div class="tab-pane" id="tab-legacy">
+<h2 class="section-title">🌟 Árvore de Legado</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 10px;">Gaste seus Tokens de Legado ganhos a cada Reborn para obter bônus permanentes que persistem por toda a eternidade.</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px;">
+    <div><strong>Legados Realizados:</strong> <span id="legacy-count-display" style="color: var(--color-primary); font-weight: bold; font-size: 16px;">0</span></div>
+    <div><strong>Tokens de Legado:</strong> <span id="legacy-tokens-display" style="color: #f1c40f; font-weight: bold; font-size: 16px;">0</span></div>
+</div>
+<div id="legacy-progress-container" style="margin-bottom: 15px;">
+    <div style="display:flex; justify-content:space-between; font-size: 11px; margin-bottom: 5px;">
+        <span>Progresso para o Próximo Marco</span>
+        <span id="legacy-next-milestone-text">Marco: 5</span>
+    </div>
+    <div class="bar-bg" style="height: 10px;"><div class="bar-fill" id="legacy-progress-bar" style="background-color: #9b59b6; width: 0%;"></div></div>
+</div>
+<div class="grid-container" id="legacy-tree-grid">
+    <!-- Preenchido via JS -->
+</div>
+<h3 style="margin-top:20px; color: var(--color-secondary); font-size: 14px;">Títulos Desbloqueados por Legado</h3>
+<div id="legacy-titles-list" style="margin-top:10px; font-size: 12px; color: #ccc;">
+    <!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: ARTEFATOS -->
+<div class="tab-pane" id="tab-artifacts">
+<h2 class="section-title">💍 Artefatos Antigos</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Artefatos concedem bônus permanentes (Max 5 ativos).</p>
+<div class="grid-container" id="artifacts-grid">
+<!-- Filled via JS -->
+</div>
+</div>
+<!-- ABA: LOJA -->
+<!-- ABA: ÁRVORE PASSIVA -->
+<div class="tab-pane" id="tab-passives">
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<h2 class="section-title">🌳 Árvore de Habilidades Passivas</h2>
+<div style="text-align:right;">
+<div style="color: gold; font-weight: bold; margin-bottom: 5px;">Pontos Disponíveis: <span id="passive-points-display">0</span></div>
+<button class="btn-danger" onclick="resetPassiveTree()">Resetar (Custo: 10000 Zeny)</button>
+</div>
+</div>
+<div class="grid-container" id="passives-grid" style="margin-top: 15px;">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<div class="tab-pane" id="tab-shop">
+  <!-- Cabeçalho da Loja -->
+  <div class="shop-header">
+    <div class="shop-header-title">
+      <span class="shop-header-icon">🏪</span>
+      <div>
+        <h2 class="shop-title">Loja de Midgard</h2>
+            <div class="settings-card" style="border-color:#f39c12; margin-bottom:15px;">
+                <h3 style="color:#f39c12; margin-bottom:8px;">📈 Mercado de Ações Kafra</h3>
+                <div id="kafra-market-body"><div style="text-align:center;color:#aaa;font-size:12px;padding:10px;">⏳ Carregando mercado...</div></div>
+            </div>
+        <p class="shop-subtitle">Equipamentos, consumíveis e melhorias para sua aventura</p>
+      </div>
+    </div>
+    <div class="shop-header-gold">
+      <span class="shop-gold-label">Seu Ouro</span>
+      <span class="shop-gold-value">💰 <span id="shop-hero-zeny">0</span></span>
+    </div>
+  </div>
+
+  <!-- Barra de Busca e Ordenação -->
+  <div class="shop-controls">
+    <div class="shop-search-wrap">
+      <span class="shop-search-icon">🔍</span>
+      <input id="shop-search" class="shop-search" type="text" placeholder="Buscar item..." oninput="filterShop(currentShopFilter)" autocomplete="off"/>
+    </div>
+    <select id="shop-sort" class="shop-sort-select" onchange="filterShop(currentShopFilter)">
+      <option value="price-desc">💰 Maior Preço</option>
+      <option value="price-asc">💰 Menor Preço</option>
+      <option value="rarity-desc">⭐ Maior Raridade</option>
+      <option value="rarity-asc">⭐ Menor Raridade</option>
+      <option value="name-asc">🔤 Nome A–Z</option>
+    </select>
+  </div>
+
+  <!-- Controles de Quantidade -->
+  <div class="shop-qty-bar">
+    <span class="shop-qty-label">Quantidade:</span>
+    <div class="shop-qty-btns">
+      <button class="qty-btn active" id="btn-buy-qty-1" onclick="setBuyQuantity(1)">1×</button>
+      <button class="qty-btn" id="btn-buy-qty-10" onclick="setBuyQuantity(10)">10×</button>
+      <button class="qty-btn" id="btn-buy-qty-50" onclick="setBuyQuantity(50)">50×</button>
+      <button class="qty-btn" id="btn-buy-qty-100" onclick="setBuyQuantity(100)">100×</button>
+    </div>
+  </div>
+
+  <!-- Filtros de Categoria -->
+  <div class="shop-category-bar">
+    <button class="filter-btn active" onclick="filterShop('all')" data-type="all">🛒 Tudo</button>
+    <button class="filter-btn" onclick="filterShop('weapon')" data-type="weapon">⚔️ Armas</button>
+    <button class="filter-btn" onclick="filterShop('armor')" data-type="armor">🥼 Armaduras</button>
+    <button class="filter-btn" onclick="filterShop('helmet')" data-type="helmet">⛑️ Elmos</button>
+    <button class="filter-btn" onclick="filterShop('shield')" data-type="shield">🛡️ Escudos</button>
+    <button class="filter-btn" onclick="filterShop('garment')" data-type="garment">🧥 Capas</button>
+    <button class="filter-btn" onclick="filterShop('boots')" data-type="boots">👢 Botas</button>
+    <button class="filter-btn" onclick="filterShop('accessory')" data-type="accessory">💍 Acessórios</button>
+    <button class="filter-btn" onclick="filterShop('consumable')" data-type="consumable">🧪 Consumíveis</button>
+    <button class="filter-btn" onclick="filterShop('upgrade')" data-type="upgrade">⚡ Melhorias</button>
+    <button class="filter-btn" onclick="filterShop('material')" data-type="material">🪨 Materiais</button>
+    <button class="filter-btn shop-cat-marco" id="btn-shop-marco" onclick="filterShop('marco')" data-type="marco" style="display:none;">🏆 Marco</button>
+  </div>
+
+  <!-- Contador de Resultados -->
+  <div class="shop-results-bar">
+    <span id="shop-item-count" class="shop-item-count">0 itens</span>
+  </div>
+
+  <!-- Grade de Itens -->
+  <div class="shop-grid" id="shop-grid"><!-- Preenchido via JS --></div>
+</div>
+<!-- ABA: LOJA DE PRESTÍGIO -->
+<div class="tab-pane" id="tab-prestige-shop">
+  <!-- Cabeçalho Prestígio -->
+  <div class="shop-header shop-header-prestige">
+    <div class="shop-header-title">
+      <span class="shop-header-icon">💎</span>
+      <div>
+        <h2 class="shop-title">Loja de Prestígio</h2>
+            <div style="display:flex; gap:10px; margin-bottom:15px;">
+                <button class="btn-action" style="flex:1; background:#f1c40f; color:#000;" onclick="ascend()">✨ Ascensão (10 Reborns)</button>
+                <button class="btn-action" style="flex:1; background:#9b59b6;" onclick="playCasino()">🎰 Cassino (10 PP)</button>
+            </div>
+            
+        <p class="shop-subtitle">Itens exclusivos de Reborn — permanentes e poderosos</p>
+      </div>
+    </div>
+    <div class="shop-header-gold shop-header-prestige-pts">
+      <span class="shop-gold-label">Pontos Prestígio</span>
+      <span class="shop-gold-value">💎 <span id="prestige-points-shop">0</span></span>
+    </div>
+  </div>
+
+  <!-- Barra de Busca + Ordenação -->
+  <div class="shop-search-bar">
+    <input type="text" id="pshop-search" class="shop-search-input" placeholder="🔍 Buscar item..."
+      oninput="renderPrestigeShop()">
+    <select id="pshop-sort" class="shop-sort-select" onchange="renderPrestigeShop()">
+      <option value="reborn-asc">🔄 Reset ↑</option>
+      <option value="reborn-desc">🔄 Reset ↓</option>
+      <option value="price-asc">💎 Preço ↑</option>
+      <option value="price-desc">💎 Preço ↓</option>
+      <option value="rarity-desc">⭐ Raridade</option>
+      <option value="name-asc">🔤 Nome A–Z</option>
+    </select>
+  </div>
+
+  <!-- Filtros por Nível de Reset -->
+  <div class="shop-category-bar pshop-reset-bar">
+    <button class="pshop-reset-btn active" data-reset="all" onclick="filterPrestigeReset('all')">🔄 Todos</button>
+    <button class="pshop-reset-btn" data-reset="0"   onclick="filterPrestigeReset('0')">✨ Sem Reset</button>
+    <button class="pshop-reset-btn" data-reset="1"   onclick="filterPrestigeReset('1')">🔄 Reset 1+</button>
+    <button class="pshop-reset-btn" data-reset="2"   onclick="filterPrestigeReset('2')">🔄 Reset 2+</button>
+    <button class="pshop-reset-btn" data-reset="3"   onclick="filterPrestigeReset('3')">🔄 Reset 3+</button>
+    <button class="pshop-reset-btn" data-reset="4"   onclick="filterPrestigeReset('4')">🔄 Reset 4+</button>
+    <button class="pshop-reset-btn" data-reset="5"   onclick="filterPrestigeReset('5')">🔄 Reset 5+</button>
+  </div>
+
+  <!-- Filtros por Tipo -->
+  <div class="shop-category-bar" style="margin-top:6px;">
+    <button class="filter-btn active" id="pshop-filter-all"        onclick="filterPrestigeShop('all')">🛒 Todos</button>
+    <button class="filter-btn"        id="pshop-filter-equip"       onclick="filterPrestigeShop('equip')">⚔️ Equip.</button>
+    <button class="filter-btn"        id="pshop-filter-upgrade"     onclick="filterPrestigeShop('upgrade')">⚡ Melhorias</button>
+    <button class="filter-btn"        id="pshop-filter-consumable"  onclick="filterPrestigeShop('consumable')">🧪 Consumíveis</button>
+    <button class="filter-btn shop-cat-global" id="pshop-filter-universal" onclick="filterPrestigeShop('universal')">🌌 Universal</button>
+  </div>
+
+  <!-- Contador -->
+  <div class="shop-results-bar">
+    <span id="pshop-item-count" class="shop-item-count">0 itens</span>
+  </div>
+
+  <!-- Grade de Itens -->
+  <div class="shop-grid" id="prestige-shop-grid"><!-- Preenchido via JS --></div>
+</div>
+<!-- ABA: FORJA -->
+<div class="tab-pane" id="tab-forge">
+<h2 class="section-title">🔨 Forja</h2>
+<div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+<button class="btn-primary" onclick="switchForgeTab('craft')" style="flex:1; min-width: 120px;">Forjar Normal</button>
+<button class="btn-secondary" onclick="switchForgeTab('legendary')" style="flex:1; min-width: 120px;">💎 Forja Lendária</button>
+<button class="btn-secondary" onclick="switchForgeTab('upgrade')" style="flex:1; min-width: 120px;">⚡ Melhoria</button>
+<button class="btn-secondary" onclick="switchForgeTab('combine')" style="flex:1; min-width: 120px;">♻️ Combinar</button>
+<button class="btn-secondary" onclick="switchForgeTab('slot')" style="flex:1; min-width: 120px;">Adicionar Slot</button>
+<button class="btn-secondary" onclick="switchForgeTab('enchant')" style="flex:1; min-width: 120px;">✨ Encantar</button>
+<button class="btn-secondary" onclick="switchForgeTab('mythic')" style="flex:1; min-width: 120px; background: linear-gradient(135deg, #8e44ad, #2c3e50); color: white;">🌌 Síntese Mítica</button>
+<button class="btn-secondary" onclick="switchForgeTab('gems')" style="flex:1; min-width: 120px; background: linear-gradient(135deg, #6c5ce7, #1a1a2e); color: white;">💎 Pedras</button>
+</div>
+<div id="forge-craft-view">
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Crie novos equipamentos com materiais e Ouro.</p>
+<div class="grid-container" id="forge-grid">
+<!-- Preenchido via JS -->
+</div>
+<div id="forge-combine-view" style="display: none;">
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Combine 3 itens da mesma raridade para obter um de raridade superior.</p>
+<div class="grid-container" id="forge-combine-grid">
+<!-- Preenchido via JS -->
+</div>
+</div>
+</div>
+<div id="forge-slot-view" style="display: none;">
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Selecione um equipamento para adicionar um slot de pedra extra.</p>
+<div class="inventory-grid" id="forge-slot-grid">
+<!-- Equipamentos do inventário sem slot máximo preenchidos via JS -->
+</div>
+</div>
+<div id="forge-legendary-view" style="display: none;">
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Forje equipamentos lendários usando materiais raros.</p>
+<div class="grid-container" id="forge-legendary-grid">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<div id="forge-upgrade-view" style="display: none;">
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 5px;">Melhore seus equipamentos equipados atualmente.</p>
+<p style="color: #f39c12; text-align: center; margin-bottom: 15px; font-size: 11px;">⚡ Apenas itens <b>equipados</b> aparecem aqui. Equipe o item para melhorá-lo.</p>
+<div class="inventory-grid" id="forge-upgrade-grid">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<div id="forge-enchant-view" style="display: none;">
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Encante equipamentos para ganhar bônus permanentes. Máx +10 por item.</p>
+<div style="text-align: center; margin-bottom: 10px; font-size: 12px; color: #aaa;">
+                        💡 <strong>Custo base:</strong> Poeira Estelar + Sangue de Dragão + Zeny<br/>
+                        ⚠️ Chance de sucesso diminui 8% a cada nível (mín. 10%)
+                    </div>
+<div class="inventory-grid" id="forge-enchant-grid">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<div id="forge-mythic-view" style="display: none;">
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Funda Materiais Lendários e Zeny para criar Cristais de Despertar.</p>
+<div class="grid-container" id="forge-mythic-grid">
+<!-- Preenchido via JS -->
+</div>
+</div>
+</div>
+<div id="forge-gems-view" style="display: none;">
+<!-- Preenchido via JS: renderForgeGems() -->
+</div>
+<!-- ABA: CLASSES -->
+<div class="tab-pane" id="tab-classes">
+<h2 class="section-title">🎓 Classes e Evolução</h2>
+<div class="class-info-card">
+<h3>Classe Atual: <span class="gold" id="current-class-name">Novato Baby</span></h3>
+<p>Nível: <span id="current-class-level">1</span></p>
+<div id="class-bonuses">Bônus: Nenhum</div>
+</div>
+<h3 style="margin-top: 20px; color: var(--color-secondary);">Evoluções Disponíveis</h3>
+<div class="grid-container" id="classes-grid">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: HABILIDADES -->
+<div class="tab-pane" id="tab-skills">
+<h2 class="section-title">✨ Habilidades</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Selecione até 4 habilidades para equipar na barra de combate.</p>
+<div id="awakening-materials" style="text-align: center; margin-bottom: 15px; color: #9b59b6; display: none;">
+    <strong>Cristais de Despertar:</strong> <span id="awakening-crystals-count">0</span>
+</div>
+
+<!-- Painel de Sinergias -->
+<div style="margin-bottom: 16px;">
+  <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+    <span style="font-size:16px;">🔗</span>
+    <h3 style="font-size:13px; color:#9b59b6; margin:0;">Sinergias Ativas</h3>
+  </div>
+  <div id="skill-synergies-panel" style="
+      background: rgba(155,89,182,0.08); border:1px solid rgba(155,89,182,0.3);
+      border-radius:10px; padding:10px; min-height:44px;">
+    <p style="color:#777; font-size:11px; text-align:center;">Equipe habilidades compatíveis para ativar sinergias!</p>
+  </div>
+</div>
+
+<div class="grid-container" id="skills-grid">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: ÁLBUM DE COLEÇÃO -->
+<div class="tab-pane" id="tab-album">
+<h2 class="section-title">📖 Álbum de Coleção</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Colete itens de cada set para receber bônus permanentes.</p>
+<div id="album-synergy-bonuses" style="margin-bottom: 15px; padding: 10px; border: 1px solid #f1c40f; border-radius: 8px; background: rgba(241,196,15,0.05); text-align: center; font-size: 13px; color: #f1c40f; font-weight: bold; min-height: 40px;">
+  Bônus de Coleção: Nenhum
+</div>
+<div id="album-sets-container" style="display: flex; flex-direction: column; gap: 15px;">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: MASCOTES -->
+<div class="tab-pane" id="tab-pets">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+<h2 class="section-title" style="margin-bottom: 0;">🐾 Mascotes</h2>
+<div>
+<button class="btn-action" onclick="bulkFusePets()" style="padding: 5px 10px; font-size: 12px; margin-right: 10px;">🌟 Fusão Total</button>
+</div>
+</div>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Colecione e equipe mascotes para te ajudar nas batalhas.</p>
+<div class="grid-container" id="pets-grid">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: DUNGEONS -->
+<div class="tab-pane" id="tab-dungeons">
+<h2 class="section-title">⚔️ Dungeons Especiais</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Entradas diárias: <span id="dungeon-entries">3</span>/3</p>
+<div class="list-container" id="dungeons-list">
+<!-- Preenchido via JS -->
+</div>
+<div id="mythic-dungeon-container" style="display: none; margin-top: 20px; border-top: 1px solid #444; padding-top: 20px; text-align: center;">
+<h3 class="gold" style="color: #9b59b6;">🌌 Masmorra Mítica Exclusiva</h3>
+<p style="font-size: 12px; color: #aaa; margin: 10px 0;">Apenas para Classes Míticas. Drops de Materiais de Despertar de Habilidades.</p>
+<button class="btn-primary" onclick="startMythicDungeon()" style="padding: 15px 30px; font-size: 18px; width: 100%; background: linear-gradient(90deg, #8e44ad, #3498db);">Entrar na Masmorra Mítica</button>
+</div>
+</div>
+<!-- ABA: FENDAS ABISSAIS -->
+<div class="tab-pane" id="tab-rifts">
+<h2 class="section-title">🌀 Fendas Abissais</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Dificuldade Infinita. Recompensas Épicas.</p>
+<div class="settings-card" style="text-align: center;">
+<h3 class="gold" id="rift-max-record">Recorde: Nenhum</h3>
+<p style="font-size: 14px; margin-bottom: 20px;">Cada 10 andares completados aumenta o nível da Fenda.</p>
+<button class="btn-danger" onclick="startRift()" style="padding: 15px; font-size: 18px;">Adentrar a Fenda</button>
+<hr style="border-color: var(--color-border); margin: 20px 0;"/>
+<h3 class="gold" style="color: #9b59b6;">🌌 Fenda Abissal Secreta</h3>
+<p style="font-size: 14px; margin-bottom: 20px;">Desbloqueada ao atingir o Nível 40 na Fenda normal. <strong style="color: #9b59b6;">+90% de XP por nível!</strong></p>
+<button class="btn-primary" onclick="startSecretRift()" style="padding: 15px; font-size: 18px;">Adentrar a Fenda Secreta</button>
+</div>
+<hr style="border-color: var(--color-border); margin: 20px 0;"/>
+<h3 class="gold" style="color: #e74c3c;">👹 Chefão de Invasão (Raid)</h3>
+<p style="font-size: 14px; margin-bottom: 20px;">Um boss de HP massivo que persiste diariamente. O mundo todo ataca (simulado), e você recebe prêmios pelo seu dano!</p>
+<div style="text-align:center; margin-bottom:10px;">
+    <strong>HP do Chefão:</strong> <span id="raid-boss-hp-display" style="color:#e74c3c;">???</span>
+</div>
+<button class="btn-danger" onclick="startRaidBoss()" style="padding: 15px; font-size: 18px; width: 100%;">Atacar Chefão de Invasão</button>
+</div>
+<!-- ABA: TORRE INFINITA -->
+<div class="tab-pane" id="tab-tower">
+<h2 class="section-title">🗼 Torre Infinita</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Suba os andares infinitamente (Limite: 100) — XP aumenta <strong style="color:var(--color-secondary)">+150%</strong> a cada andar!</p>
+<div class="settings-card" style="text-align: center;">
+<h3 class="gold" id="tower-max-record">🏆 Recorde: Andar 0</h3>
+
+<div style="margin-top: 15px; border-top: 1px solid #444; padding-top: 10px;">
+    <h4 style="color: #3498db; margin-bottom: 5px;">⏱️ Ranking Speedrun (Top 10 Andares)</h4>
+    <div id="speedrun-ranking-list" style="font-size: 12px; color: #ddd; max-height: 120px; overflow-y: auto; text-align: left; padding: 0 10px;">
+        Nenhum recorde ainda.
+    </div>
+</div>
+
+<div style="margin: 15px 0; font-size: 13px; color: var(--color-text-muted); line-height: 1.9;">
+<div>🗡️ Andar 1 → XP base <strong style="color:#2ecc71;">x1.0</strong></div>
+<div>🗡️ Andar 5 → XP base <strong style="color:#2ecc71;">x4.6</strong></div>
+<div>⚔️ Andar 10 → XP base <strong style="color:#e67e22;">x9.1</strong> + 3x Poeira Estelar</div>
+<div>🏆 Andar 25 → XP base <strong style="color:#e74c3c;">x22.6</strong> + Item de Set</div>
+<div style="margin-top:8px; color:#f1c40f;">💰 Custo de entrada: 5.000 Zeny</div>
+<div style="color:#aaa;">⚠️ Sem penalidade de Zeny ao ser derrotado</div>
+</div>
+<button class="btn-primary" onclick="startTower()" style="padding: 15px 30px; font-size: 18px; width: 100%; margin-bottom: 10px;">Entrar na Torre Normal (Grátis)</button>
+<div id="special-tower-container" style="display: none; margin-top: 20px; border-top: 1px solid #444; padding-top: 20px;">
+<h3 class="gold" style="color: #e74c3c;">🔥 Torre Infinita Especial 🔥</h3>
+<p style="font-size: 12px; color: #aaa; margin: 10px 0;">Modo liberado após nível 30 e Andar 30 na Torre Normal. Bônus de XP massivo (25000%) e drops APENAS Lendários ou superiores! Custo: 500 Zeny.</p>
+<button class="btn-danger" onclick="startSpecialTower()" style="padding: 15px 30px; font-size: 18px; width: 100%;">Entrar na Torre Especial (500z)</button>
+</div>
+<div id="power-room-container" style="display: none; margin-top: 20px; border-top: 1px solid #444; padding-top: 20px;">
+<h3 class="gold" style="color: #9b59b6;">⚡ Sala do Poder (Lv 50-100) ⚡</h3>
+<p style="font-size: 12px; color: #aaa; margin: 10px 0;">Desbloqueado no Nível 50 e Andar 50! Andares 50 a 100 com XP insano, drops Dimensionais e Boss a cada 10 andares. Custo: 2.000 Zeny.</p>
+<button class="btn-action" onclick="startPowerRoom()" style="padding: 15px 30px; font-size: 18px; width: 100%;">Entrar na Sala do Poder (2.000z)</button>
+</div>
+</div>
+</div>
+<!-- ABA: EXPEDIÇÕES -->
+<div class="tab-pane" id="tab-expeditions">
+<h2 class="section-title">🗺️ Expedições</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Envie mascotes e heróis em missões automáticas!</p>
+<div class="grid-container" id="expeditions-grid">
+<!-- Filled via JS -->
+</div>
+</div>
+<!-- ABA: ARENA -->
+<div class="tab-pane" id="tab-arena">
+<h2 class="section-title">🏟️ Arena de Torneio</h2>
+            <button class="btn-action" style="width:100%; padding:10px; background:#c0392b; margin-bottom:15px;" onclick="startHordeMode()">🌊 Iniciar Modo Horda (50 Ondas)</button>
+            
+            <div class="settings-card" style="text-align: center; border-color: #3498db;">
+                <h3 style="color: #3498db;">🏆 Torneio Semanal de Dano (NOVO)</h3>
+                <p style="font-size: 10px; color: #aaa;">Cause o máximo de dano possível na semana para ganhar Prestige Points!</p>
+                <div style="font-size: 12px; margin-top: 5px; color: #fff;">Sua Posição: <strong style="color: gold;">1º (Simulado)</strong></div>
+                <button class="btn-secondary" style="margin-top: 5px; font-size: 10px;" onclick="showToast('Recompensa do Torneio coletada!','success')">Coletar Recompensa</button>
+            </div>
+            
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Enfrente uma sequência implacável de chefes sem descanso!</p>
+<div class="settings-card" style="text-align: center;">
+<h3 class="gold" id="arena-current-boss">Próximo Desafio: Arena 1</h3>
+<p style="font-size: 14px; margin-bottom: 20px;">Você deve derrotar todos os chefes um após o outro. Recompensas únicas ao final.</p>
+<button class="btn-danger" onclick="startArena()" style="padding: 15px; font-size: 18px;">Entrar na Arena</button>
+</div>
+<div class="list-container" id="arena-list" style="margin-top: 20px;">
+<!-- Preenchido via JS -->
+</div>
+</div>
+
+<!-- ABA: RANKING REBORNS -->
+<div class="tab-pane" id="tab-rebirth-ranking">
+<h2 class="section-title">🌟 Ranking de Reborns</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Os guerreiros que mais desafiaram o tempo e renasceram.</p>
+<div style="text-align: center; margin-bottom: 20px;">
+<button class="btn-primary" onclick="claimRankingReward()">🎁 Resgatar Recompensa Diária</button>
+</div>
+<div class="list-container" id="rebirth-ranking-list">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: MASMORRA XP -->
+<div class="tab-pane" id="tab-xpdungeon">
+    <h2 class="section-title">🌟 Masmorra de XP</h2>
+    <div class="settings-card" style="text-align: center; margin-bottom: 15px; border: 2px solid var(--color-primary);">
+        <h3 style="color: var(--color-primary);">XP Bônus: <span style="font-size: 24px; color: #2ecc71;">+90%</span></h3>
+        <p style="font-size: 13px; color: var(--color-text-muted); margin: 10px 0;">
+            Avance pelos andares da Masmorra de XP. Todos os monstros concedem +90% de Experiência extra!
+            Seja rápido, há limite de tentativas diárias.
+        </p>
+        
+        <div style="margin: 20px 0; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 8px;">
+            <p style="font-weight: bold; margin-bottom: 5px;">Tentativas Restantes Hoje:</p>
+            <div style="font-size: 32px; font-weight: 800; color: #f1c40f;" id="xpdungeon-entries">5/5</div>
+            <p id="xpdungeon-reset-msg" style="font-size: 11px; color: #e74c3c; margin-top: 5px; display: none;">
+                Limite diário atingido. Retorne amanhã!
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 20px;">
+            <div style="font-size: 18px; font-weight: bold; background: #2a2a35; padding: 10px 20px; border-radius: 8px;">
+                Andar Atual: <span id="xpdungeon-floor" style="color: #00cfff;">1</span>
+            </div>
+            <button class="btn-primary" id="btn-enter-xpdungeon" onclick="enterXpDungeon()" style="font-size: 16px; padding: 12px 30px;">Adentrar Masmorra</button>
+        </div>
+    </div>
+</div>
+<!-- ABA: LOJA MÍTICA -->
+<div class="tab-pane" id="tab-mythic-shop">
+  <!-- Cabeçalho Mítico -->
+  <div class="shop-header shop-header-mythic">
+    <div class="shop-header-title">
+      <span class="shop-header-icon">🔮</span>
+      <div>
+        <h2 class="shop-title">Loja Mítica</h2>
+        <p class="shop-subtitle">Itens cósmicos forjados além dos limites da realidade</p>
+      </div>
+    </div>
+    <div class="shop-header-gold shop-header-mythic-pts">
+      <span class="shop-gold-label">Cristais Despertar</span>
+      <span class="shop-gold-value">✨ <span id="mythic-shop-crystals">0</span></span>
+    </div>
+  </div>
+  <div class="shop-grid" id="mythic-shop-grid"><!-- Preenchido via JS --></div>
+</div>
+<!-- ABA: PRAÇA CENTRAL -->
+<div class="tab-pane" id="tab-city">
+<h2 class="section-title">🏰 Praça Central</h2>
+
+<!-- NPC Pregoeiro -->
+<div style="background:rgba(255,215,0,0.08);border:1px solid #8a6a00;border-radius:8px;padding:10px;margin-bottom:10px;display:flex;align-items:center;gap:10px;">
+  <span style="font-size:28px;">📯</span>
+  <div>
+    <div style="font-size:11px;color:#f1c40f;font-weight:bold;">Pregoeiro da Praça</div>
+    <div id="city-npc-dialogue" style="font-size:11px;color:#ccc;font-style:italic;">Bem-vindos à Praça Central de Midgard!</div>
+  </div>
+</div>
+
+<!-- Sistema de Legado -->
+<div style="background:rgba(255,215,0,0.08);border:1px solid gold;padding:10px;border-radius:8px;margin-bottom:10px;text-align:center;">
+  <h3 style="color:gold;margin-bottom:5px;">🏆 Sistema de Legado</h3>
+  <p style="font-size:12px;color:#ccc;">Legados Acumulados: <span id="legado-count" style="font-weight:bold;color:#fff;">0</span></p>
+  <p style="font-size:10px;color:#aaa;">Bônus Passivo: +<span id="legado-bonus">0</span>% de Dano Permanente</p>
+</div>
+
+<!-- Construção de Base -->
+<div style="background:rgba(46,204,113,0.08);border:1px solid #2ecc71;border-radius:8px;padding:10px;margin-bottom:10px;">
+  <h4 style="color:#2ecc71;margin-bottom:8px;">🏗️ Construção de Base</h4>
+  <button class="btn-action" style="width:100%;margin-bottom:5px;" onclick="repairEquip()">🔨 Forja: Reparar Arma Quebrada (1000z)</button>
+  <button class="btn-action" style="width:100%;margin-bottom:5px;background:#8e44ad;" onclick="cityBuildWell()">💧 Construir Poço de Mana (+500 MP Máx) (5000z)</button>
+  <button class="btn-action" style="width:100%;margin-bottom:5px;background:#c0392b;" onclick="cityBuildBarracks()">🛡️ Expandir Quartel (+10% DEF permanente) (15000z)</button>
+  <button class="btn-action" style="width:100%;background:#e67e22;" onclick="cityBuildLibrary()">📚 Construir Biblioteca (+15% XP permanente) (25000z)</button>
+</div>
+
+<!-- Mercado Negro -->
+<div style="background:rgba(44,44,44,0.7);border:1px solid #555;border-radius:8px;padding:10px;margin-bottom:10px;">
+  <h4 style="color:#e67e22;margin-bottom:8px;">🕵️ Mercado Negro</h4>
+  <p style="font-size:11px;color:#aaa;margin-bottom:8px;">Itens raros e duvidosos… compre por sua conta e risco.</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button class="btn-secondary" style="flex:1;font-size:11px;" onclick="cityBlackMarketMystery()">🎁 Caixa Misteriosa (2000z)</button>
+    <button class="btn-secondary" style="flex:1;font-size:11px;" onclick="cityBlackMarketElixir()">⚗️ Elixir Suspeito (5000z)</button>
+  </div>
+</div>
+
+<!-- Torneio da Praça -->
+<div style="background:rgba(231,76,60,0.08);border:1px solid #e74c3c;border-radius:8px;padding:10px;margin-bottom:10px;">
+  <h4 style="color:#e74c3c;margin-bottom:8px;">⚔️ Torneio da Praça</h4>
+  <p style="font-size:11px;color:#aaa;margin-bottom:8px;">Desafie um campeão! Vencer traz prestígio e Zeny.</p>
+  <div id="city-tournament-result" style="font-size:11px;color:#f1c40f;min-height:18px;margin-bottom:6px;"></div>
+  <button class="btn-action" style="width:100%;" onclick="cityTournamentFight()">🏆 Entrar no Torneio (500z)</button>
+</div>
+
+<!-- Banco de Midgard -->
+<div style="background:rgba(52,152,219,0.08);border:1px solid #3498db;border-radius:8px;padding:10px;margin-bottom:10px;">
+  <h4 style="color:#3498db;margin-bottom:8px;">🏦 Banco de Midgard</h4>
+  <p style="font-size:11px;color:#aaa;margin-bottom:6px;">Deposite Zeny e receba juros de 5% ao voltar.</p>
+  <div style="font-size:11px;color:#ccc;margin-bottom:6px;">Saldo: <strong style="color:#f1c40f;" id="city-bank-balance">0</strong> Zeny &nbsp;|&nbsp; Juros acumulados: <span id="city-bank-interest">0</span> Zeny</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button class="btn-primary" style="flex:1;font-size:11px;" onclick="cityBankDeposit(1000)">💰 Depositar 1k</button>
+    <button class="btn-primary" style="flex:1;font-size:11px;" onclick="cityBankDeposit(10000)">💰 Depositar 10k</button>
+    <button class="btn-secondary" style="flex:1;font-size:11px;" onclick="cityBankWithdraw()">💳 Sacar Tudo</button>
+  </div>
+</div>
+
+<!-- Serviço de Postagem Kafra -->
+<div style="background:rgba(155,89,182,0.08);border:1px solid #9b59b6;border-radius:8px;padding:10px;">
+  <h4 style="color:#9b59b6;margin-bottom:8px;">📬 Serviço de Postagem Kafra</h4>
+  <p style="font-size:11px;color:#aaa;margin-bottom:8px;">Envie uma mensagem anônima ao universo e receba uma resposta aleatória.</p>
+  <button class="btn-action" style="width:100%;background:#9b59b6;" onclick="cityKafraPost()">✉️ Enviar Carta Kafra (200z)</button>
+  <div id="city-kafra-reply" style="font-size:11px;color:#d7bde2;margin-top:6px;font-style:italic;min-height:16px;"></div>
+</div>
+</div>
+<!-- ABA: MAPAS UNIVERSAIS -->
+<div class="tab-pane" id="tab-universal">
+<h2 class="section-title">🌌 Domínios Universais</h2>
+<div class="grid-container" id="universal-maps-grid">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: TAVERNA -->
+<div class="tab-pane" id="tab-tavern">
+<h2 class="section-title">🍻 Taverna de Prontera</h2>
+            <div style="margin-bottom:15px; padding:10px; background:rgba(0,0,0,0.5); border-radius:5px;">
+                <p id="npc-dialogue" style="color:#aaa; font-style:italic; font-size:12px; margin-bottom:10px;">🗣️ Bem-vindo à Taverna, aventureiro.</p>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-secondary" style="flex:1;" onclick="goFishing()">🎣 Pescar</button>
+                    <button class="btn-secondary" style="flex:1;" onclick="playPoringRace()">🏁 Corrida Poring (500z)</button>
+                </div>
+            </div>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Complete missões para os moradores e receba recompensas valiosas.</p>
+<div class="list-container" id="tavern-list">
+<!-- Preenchido via JS -->
+</div>
+<hr style="border-color: var(--color-border); margin: 20px 0;"/>
+<h3 class="gold" style="color: #f1c40f; text-align: center;">🎲 Jogos de Azar da Taverna</h3>
+<p style="font-size: 14px; text-align: center; margin-bottom: 20px;">Aposte seu Zeny suado na Roleta dos Porings!</p>
+
+<div class="settings-card" style="text-align: center;">
+    <p>Aposta atual: <strong id="gamble-bet-amount" style="color: #f1c40f;">1.000</strong> Zeny</p>
+    <div style="display:flex; justify-content:center; gap:10px; margin-bottom: 15px;">
+        <button class="btn-secondary" onclick="adjustBet(1000)">+1k</button>
+        <button class="btn-secondary" onclick="adjustBet(10000)">+10k</button>
+        <button class="btn-secondary" onclick="adjustBet(100000)">+100k</button>
+        <button class="btn-secondary" onclick="adjustBet(-1000000)" style="background:#e74c3c;">Reset</button>
+    </div>
+    <div style="font-size: 40px; margin-bottom: 15px;" id="gamble-result">🎰</div>
+    <button class="btn-action" onclick="playRoulette()" style="padding: 15px; font-size: 18px; width: 100%;">Girar a Roleta! (x2 se ganhar)</button>
+</div>
+</div>
+<!-- ABA: BESTIÁRIO -->
+<div class="tab-pane" id="tab-bestiary">
+<h2 class="section-title">📚 Bestiário</h2>
+<div class="grid-container" id="bestiary-grid">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: CONQUISTAS -->
+<div class="tab-pane" id="tab-achievements">
+<h2 class="section-title">🏆 Conquistas</h2>
+<div id="achievements-list">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: HISTÓRICO -->
+<!-- TAB: REFINARIA -->
+<div class="tab-pane" id="tab-blacksmith">
+  <h2 class="section-title">⚒️ Refinaria</h2>
+  <p style="font-size:13px; color:var(--color-text-muted); text-align:center; margin-bottom:14px;">Melhore seus equipamentos com refinamento ou fusão de itens.</p>
+
+  <!-- Abas modo -->
+  <div style="display:flex; gap:8px; margin-bottom:18px;">
+    <button class="filter-btn active" id="bs-tab-refine" style="flex:1; font-size:14px;" onclick="switchBlacksmithMode('refine')">🔨 Refinamento</button>
+    <button class="filter-btn"        id="bs-tab-fusion" style="flex:1; font-size:14px;" onclick="switchBlacksmithMode('fusion')">✨ Fusão</button>
+  </div>
+
+  <!-- ══ REFINAMENTO ══ -->
+  <div id="blacksmith-refine" style="display:none;">
+    <p style="font-size:12px; color:var(--color-text-muted); margin-bottom:10px;">Selecione um equipamento para refinar (+1 a +15).</p>
+    <div style="display:flex; gap:8px; margin-bottom: 10px;">
+        <button class="filter-btn active" id="btn-refine-filter-equip" onclick="setRefineFilter('equip')">Equipados</button>
+        <button class="filter-btn" id="btn-refine-filter-inv" onclick="setRefineFilter('inv')">Inventário</button>
+    </div>
+    <div id="bs-refine-list" style="display:flex; flex-wrap:wrap; gap:8px; max-height:220px; overflow-y:auto; padding-bottom:6px;"></div>
+
+    <div id="bs-refine-panel" style="display:none; margin-top:16px;">
+      <div style="background:rgba(0,0,0,0.55); border:2px solid #e67e22; border-radius:10px; padding:20px; text-align:center;">
+        <div id="bs-refine-icon" style="font-size:46px; margin-bottom:6px;">⚔️</div>
+        <h3 id="bs-refine-name" style="margin:4px 0; color:#e67e22;"></h3>
+        <p id="bs-refine-stats" style="color:var(--color-text-muted); font-size:13px; margin:4px 0;"></p>
+        <p id="bs-refine-preview" style="color:#2ecc71; font-size:14px; margin:6px 0; font-weight:bold;"></p>
+        
+        <div style="display:flex; justify-content:center; gap:16px; margin:10px 0; font-size:12px;">
+            <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
+                <input type="checkbox" id="use-safe-refine" onchange="renderBSRefinePanel()"> 🛡️ Usar Pedra de Proteção (<span id="safe-stone-count">0</span>)
+            </label>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:16px; margin:10px 0;">
+          <span id="bs-refine-cost"   style="font-size:13px; color:#f1c40f; font-weight:bold;"></span>
+          <span id="bs-refine-chance" style="font-size:13px; color:#2ecc71; font-weight:bold;"></span>
+        </div>
+        <button id="bs-btn-refine" class="btn-action" style="width:100%; margin-top:10px; font-size:16px; padding:14px;" onclick="doRefine()">🔨 REFINAR AGORA</button>
+      </div>
+      <div style="margin-top: 15px;">
+        <h4 style="font-size: 13px; color: var(--color-secondary); margin-bottom: 5px;">Histórico Recente:</h4>
+        <div id="bs-refine-history" style="font-size: 11px; color: #aaa; max-height: 80px; overflow-y: auto;">
+          Nenhum refinamento recente.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FUSÃO ══ -->
+  <div id="blacksmith-fusion" style="display:none;">
+    <p style="font-size:12px; color:var(--color-text-muted); margin-bottom:10px;">Combine <b>3 cópias idênticas</b> do inventário para subir a raridade do item.</p>
+    <div id="bs-fusion-list" style="display:flex; flex-wrap:wrap; gap:8px; max-height:220px; overflow-y:auto; padding-bottom:6px;"></div>
+
+    <div id="bs-fusion-panel" style="display:none; margin-top:16px;">
+      <div style="background:rgba(0,0,0,0.55); border:2px solid #9b59b6; border-radius:10px; padding:20px; text-align:center;">
+        <!-- preview fusão -->
+        <div style="display:flex; justify-content:center; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+          <div id="bs-fusion-item1" class="item-card" style="width:54px; height:54px; font-size:26px; line-height:50px; text-align:center; cursor:default;">❓</div>
+          <span style="font-size:20px; color:#aaa;">+</span>
+          <div id="bs-fusion-item2" class="item-card" style="width:54px; height:54px; font-size:26px; line-height:50px; text-align:center; cursor:default;">❓</div>
+          <span style="font-size:20px; color:#aaa;">+</span>
+          <div id="bs-fusion-item3" class="item-card" style="width:54px; height:54px; font-size:26px; line-height:50px; text-align:center; cursor:default;">❓</div>
+          <span style="font-size:22px; color:#9b59b6; font-weight:bold;">=</span>
+          <div id="bs-fusion-result" class="item-card" style="width:64px; height:64px; font-size:32px; line-height:60px; text-align:center; cursor:default; border-color:#9b59b6; background:rgba(155,89,182,0.15);">✨</div>
+        </div>
+        <h3 id="bs-fusion-name" style="margin:4px 0; color:#c39bd3; font-size:15px;"></h3>
+        <p id="bs-fusion-cost" style="color:#f1c40f; font-size:14px; font-weight:bold; margin:6px 0;"></p>
+        <button id="bs-btn-fuse" class="btn-action" style="width:100%; margin-top:10px; font-size:16px; padding:14px;" onclick="doFusion()" disabled>✨ FUNDIR AGORA</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-pane" id="tab-history">
+<h2 class="section-title">📜 Histórico de Bônus Monstruoso</h2>
+<div class="list-container" id="history-list">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: RANKING -->
+<div class="tab-pane" id="tab-ranking">
+
+<h2 class="section-title" style="margin-top:20px;">📈 Placar de Recordes Pessoais</h2>
+<div class="records-grid">
+    <div class="record-card">
+        <div class="record-icon">⚔️</div>
+        <div class="record-info">
+            <div class="record-title">DPS Máximo</div>
+            <div class="record-value" id="rec-max-dps">0</div>
+        </div>
+    </div>
+    <div class="record-card">
+        <div class="record-icon">🔥</div>
+        <div class="record-info">
+            <div class="record-title">Maior Dano Crítico</div>
+            <div class="record-value" id="rec-max-crit">0</div>
+        </div>
+    </div>
+    <div class="record-card">
+        <div class="record-icon">⚡</div>
+        <div class="record-info">
+            <div class="record-title">Maior Combo</div>
+            <div class="record-value" id="rec-max-combo">0</div>
+        </div>
+    </div>
+    <div class="record-card">
+        <div class="record-icon">💰</div>
+        <div class="record-info">
+            <div class="record-title">Maior Ouro (1 Batalha)</div>
+            <div class="record-value" id="rec-max-gold">0</div>
+        </div>
+    </div>
+</div>
+<div class="chart-container" style="position: relative; height:200px; width:100%; margin-top:20px;">
+    <canvas id="dpsEvolutionChart"></canvas>
+</div>
+<div style="text-align:center; margin-top:15px;">
+    <button class="btn btn-action" id="btn-share-records">🔗 Compartilhar Recordes</button>
+</div>
+
+<h2 class="section-title">🏅 Ranking Local</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Compare seus ciclos completados!</p>
+<div style="text-align:center; margin-bottom: 15px;">
+  <button class="btn-primary" onclick="openModal('modal-hall-of-fame'); renderHallOfFame();" style="padding:8px 20px; font-size:12px;">🏆 Ver Sala da Fama (Offline)</button>
+</div>
+<div class="list-container" id="ranking-list">
+<!-- Preenchido via JS -->
+</div>      
+</div>
+<!-- ABA: SELEÇÃO DE MONSTROS -->
+<div class="tab-pane" id="tab-monster-select">
+<h2 class="section-title">🎯 Seleção de Monstros</h2>
+<p style="color: var(--color-text-muted); text-align: center; margin-bottom: 15px;">Pule para qualquer monstro que já tenha derrotado nesta área!</p>
+<div class="grid-container" id="monster-select-list">
+<!-- Preenchido via JS -->
+</div>
+</div>
+<!-- ABA: CONFIGURAÇÕES -->
+<div class="tab-pane" id="tab-easter-egg">
+<div id="easter-egg-content"><!-- Preenchido via JS --></div>
+</div>
+
+
+                <div class="tab-pane" id="tab-oracle">
+                    <div class="panel-header">
+                        <h2>🔮 Oráculo</h2>
+                    </div>
+                    <div class="oracle-container">
+                        <div id="oracle-chat" class="oracle-chat">
+                            <div class="oracle-message system">Saudações, aventureiro. Sou o Oráculo. Pergunte-me sobre estratégias, mecânicas do mundo, ou os mistérios de RPGs.</div>
+                        </div>
+                        <div class="oracle-input-area">
+                            <input type="text" id="oracle-input" placeholder="Pergunte ao Oráculo..." autocomplete="off">
+                            <button id="oracle-send-btn" class="btn btn-action">Enviar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane" id="tab-settings">
+<h2 class="section-title">📊 Estatísticas Avançadas</h2>
+<div class="settings-card" id="advanced-stats-panel" style="margin-bottom: 20px; font-size: 13px;">
+    <!-- Filled via JS -->
+</div>
+
+<h2 class="section-title">⚙️ Configurações</h2>
+<div class="settings-card">
+<div class="setting-row">
+<span>Tema Visual</span>
+<select id="select-theme" onchange="changeTheme(this.value)" style="padding: 5px; background: #222; color: #fff; border: 1px solid #444; border-radius: 4px;">
+    <option value="classic">Clássico Escuro</option>
+    <option value="neon">Cyber Neon</option>
+    <option value="gold">Dourado Prestígio</option>
+    <option value="daynight">🌗 Dia/Noite Automático</option>
+</select>
+</div>
+<div class="setting-row">
+<span>🎮 Modo Pixel Art (Estilo Retro)</span>
+<button class="btn-toggle" id="btn-toggle-pixel-mode" onclick="togglePixelMode()">Desativado</button>
+</div>
+<div class="setting-row">
+<span>Efeitos Sonoros</span>
+<button class="btn-toggle" id="btn-toggle-sound" onclick="toggleSound()">Ligado</button>
+</div>
+<div class="setting-row">
+<span>Notificações (Avisos Gerais)</span>
+<button class="btn-toggle" id="btn-toggle-notif" onclick="toggleNotifications()">Ligado</button>
+</div>
+<div class="setting-row">
+<span>Notificações de Drops Comuns</span>
+<button class="btn-toggle" id="btn-toggle-loot" onclick="toggleLootNotifications()">Ligado</button>
+</div>
+<div class="setting-row">
+<span>Notificações de Drops Raros</span>
+<button class="btn-toggle" id="btn-toggle-rare-loot" onclick="toggleRareLootNotifications()">Ligado</button>
+</div>
+<div class="setting-row">
+<span>Log de Batalha (Mensagens de Combate)</span>
+<button class="btn-toggle" id="btn-toggle-battle-log" onclick="toggleBattleLog()">Ligado</button>
+</div>
+<div class="setting-row">
+<span>🟢 Notificação de Poringup (aviso quando aparece)</span>
+<button class="btn-toggle" id="btn-toggle-poringup-notif" onclick="togglePoringupNotif()">Ligado</button>
+</div>
+<div class="setting-row">
+<span>⚔️ Entrada Automática em Dungeon (diária)</span>
+<button class="btn-toggle" id="btn-toggle-dungeon-auto-entry" onclick="toggleDungeonAutoEntry()">Ligado</button>
+</div>
+<div class="setting-row">
+<span>⬆️ Notificação de Nível Up (popup)</span>
+<button class="btn-toggle" id="btn-toggle-levelup-notif" onclick="toggleLevelUpNotif()">Ligado</button>
+</div>
+<div class="setting-row">
+<span>🗺️ Notificação de Novo Mapa Desbloqueado</span>
+<button class="btn-toggle" id="btn-toggle-mapunlock-notif" onclick="toggleMapUnlockNotif()">Ligado</button>
+</div>
+<div class="setting-row">
+<span>✨ Notificação de Poring de Ouro</span>
+<button class="btn-toggle" id="btn-toggle-goldenporing-notif" onclick="toggleGoldenPoringNotif()">Ligado</button>
+</div>
+<div class="setting-row">
+<span>🎰 Roleta de Habilidades (popup/modal)</span>
+<button class="btn-toggle" id="btn-toggle-skillroulette-notif" onclick="toggleSkillRouletteNotif()">Ligado</button>
+</div>
+</div>
+<div class="settings-card" style="margin-top:15px; margin-bottom:15px;">
+  <h3 style="margin-bottom:10px; color:var(--color-primary); font-size:14px;">👁️ Informações no HUD</h3>
+  <p style="font-size:11px; color:var(--color-text-muted); margin-bottom:10px;">Controle quais informações são exibidas durante a batalha.</p>
+  <div class="setting-row"><span>🎮 Mostrar Nível do Herói no HUD</span>
+  <button class="btn-toggle" id="btn-toggle-hud-lv" onclick="toggleHudInfo('hudShowLv')">Ligado</button></div>
+  <div class="setting-row"><span>🗺️ Mostrar Info do Mapa/Localização</span>
+  <button class="btn-toggle" id="btn-toggle-hud-map" onclick="toggleHudInfo('hudShowMap')">Ligado</button></div>
+  <div class="setting-row"><span>🗼 Mostrar Andar da Torre no HUD</span>
+  <button class="btn-toggle" id="btn-toggle-hud-tower" onclick="toggleHudInfo('hudShowTower')">Ligado</button></div>
+  <div class="setting-row"><span>⭐ Avisar Monstros Especiais (Dourados, Eventos)</span>
+  <button class="btn-toggle" id="btn-toggle-hud-special" onclick="toggleHudInfo('hudShowSpecial')">Ligado</button></div>
+  <div class="setting-row"><span>💀 Mostrar Stats do Monstro Atual</span>
+  <button class="btn-toggle" id="btn-toggle-hud-monster" onclick="toggleHudInfo('hudShowMonster')">Ligado</button></div>
+</div>
+<div class="settings-card" style="margin-top: 15px; margin-bottom: 15px;">
+  <h3 style="margin-bottom: 10px; color: var(--color-primary); font-size: 14px;">🗂️ Filtro de Drop Automático</h3>
+  <p style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 10px;">Selecione quais raridades de equipamento serão adicionadas ao inventário. (Zeny, Materiais e Consumíveis sempre são coletados).</p>
+<div class="setting-row" style="margin-top:20px;">
+<span>Modo Economia de Bateria (AFK)</span>
+<button class="btn-action" onclick="toggleAFKMode()">Ativar</button>
+</div>
+  <div style="display: flex; gap: 5px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px;" class="shop-category-bar">
+      <button class="filter-btn" onclick="selectAllDrops()">🛒 Todos</button>
+      <button class="filter-btn" onclick="selectNoDrops()">❌ Nenhum</button>
+      <button class="filter-btn" onclick="selectEpicUpDrops()">🟣 Épico+</button>
+  </div>
+  
+  <div style="display:flex; flex-direction:column; gap:8px; font-size:13px; color:#e8e8e8;">
+    <label><input type="checkbox" id="drop-filter-1" onchange="updateDropFilter(1)"> Comum (1⭐)</label>
+    <label><input type="checkbox" id="drop-filter-2" onchange="updateDropFilter(2)"> Incomum (2⭐)</label>
+    <label><input type="checkbox" id="drop-filter-3" onchange="updateDropFilter(3)"> Raro (3⭐)</label>
+    <label><input type="checkbox" id="drop-filter-4" onchange="updateDropFilter(4)"> Épico (4⭐)</label>
+    <label><input type="checkbox" id="drop-filter-5" onchange="updateDropFilter(5)"> Lendário (5⭐)</label>
+  </div>
+</div>
+<div class="setting-row">
+<span>Salvar Progresso</span>
+<button class="btn-action" onclick="saveGame()">Salvar Agora</button>
+</div>
+<div class="setting-row">
+<span>Último Save</span>
+<span id="last-save-time" style="color: var(--color-text-muted); font-size: 12px;">Nunca</span>
+</div>
+<div class="setting-row">
+<span>Resetar Jogo</span>
+<button class="btn-danger" onclick="resetGame()">Resetar Tudo</button>
+</div>
+<div class="setting-row">
+<span>Exportar Save (.zip)</span>
+<button class="btn-primary" onclick="exportSaveToZip()" style="background: #2ecc71;">Baixar Save ZIP</button>
+</div>
+<div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
+<span style="font-weight:bold;color:var(--color-secondary);">🎉 Testar Popup de Celebração de Reset</span>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+<input id="test-reset-num" type="number" min="1" max="9999" value="1"
+    style="width:80px;padding:6px 8px;border-radius:6px;border:1px solid #444;background:#1a1a2e;color:#fff;font-size:13px;text-align:center;">
+<button class="btn-action" onclick="testResetCelebration()">▶️ Simular Popup</button>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+<button class="btn-test-tier" onclick="document.getElementById('test-reset-num').value=1;testResetCelebration()">⭐ R1</button>
+<button class="btn-test-tier" onclick="document.getElementById('test-reset-num').value=5;testResetCelebration()">⚡ R5</button>
+<button class="btn-test-tier" onclick="document.getElementById('test-reset-num').value=10;testResetCelebration()">🌍 R10</button>
+<button class="btn-test-tier" onclick="document.getElementById('test-reset-num').value=20;testResetCelebration()">🔮 R20</button>
+<button class="btn-test-tier" onclick="document.getElementById('test-reset-num').value=50;testResetCelebration()">🌠 R50</button>
+<button class="btn-test-tier" onclick="document.getElementById('test-reset-num').value=100;testResetCelebration()">💫 R100</button>
+<button class="btn-test-tier" onclick="document.getElementById('test-reset-num').value=500;testResetCelebration()">🌌 R500</button>
+<button class="btn-test-tier" onclick="document.getElementById('test-reset-num').value=1993;testResetCelebration()">🥚 R1993</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="tab-pane" id="tab-menu">
+<h2 class="section-title">📱 Menu Principal</h2>
+
+<h3 style="color: #f1c40f; margin-bottom: 10px; border-bottom: 1px solid #444; padding-bottom: 5px;">⚔️ Aventura</h3>
+<div class="menu-grid">
+<button class="menu-btn" onclick="switchTab('dungeons')">⚔️ Dungeons</button>
+<button class="menu-btn" id="btn-menu-xpdungeon" onclick="switchTab('xpdungeon')" style="display:none;">🌟 Masmorra de XP</button>
+<button class="menu-btn" onclick="switchTab('rifts')">🌀 Fendas</button>
+<button class="menu-btn" id="btn-menu-tower" onclick="switchTab('tower')" style="display:none;">🗼 Torre</button>
+<button class="menu-btn" id="btn-menu-arena" onclick="switchTab('arena')" style="display:none;">🏟️ Arena</button>
+<button class="menu-btn" id="btn-menu-universal" onclick="switchTab('universal')" style="display:none;">🌌 Mapas Uni.</button>
+</div>
+
+<h3 style="color: #3498db; margin: 15px 0 10px 0; border-bottom: 1px solid #444; padding-bottom: 5px;">🏰 Cidade</h3>
+<div class="menu-grid">
+<button class="menu-btn" onclick="switchTab('city')">🏰 Praça Central</button>
+<button class="menu-btn" onclick="switchTab('forge')">🔨 Forja</button>
+<button class="menu-btn" onclick="switchTab('blacksmith')">⚒️ Refinaria</button>
+<button class="menu-btn" onclick="switchTab('tavern')">🍻 Taverna</button>
+<button class="menu-btn" id="btn-menu-pets" onclick="switchTab('pets')" style="display:none;">🐾 Mascotes</button>
+<button class="menu-btn" onclick="switchTab('mythic-shop'); if(typeof renderMythicShop === 'function') renderMythicShop();" id="btn-menu-mythic-shop" style="display:none; background: linear-gradient(135deg, #8e44ad, #2c3e50);">🔮 Loja Mítica</button>
+<button class="menu-btn" id="btn-menu-prestige-shop" onclick="switchTab('prestige-shop')">💎 Loja Prestígio</button>
+</div>
+
+<h3 style="color: #2ecc71; margin: 15px 0 10px 0; border-bottom: 1px solid #444; padding-bottom: 5px;">👤 Personagem & Outros</h3>
+<div class="menu-grid">
+<button class="menu-btn" onclick="switchTab('attributes')">📈 Atributos</button>
+<button class="menu-btn" onclick="switchTab('classes')">🎓 Classes</button>
+<button class="menu-btn" id="btn-menu-passives" onclick="switchTab('passives')" style="display:none;">🌳 Talentos</button>
+<button class="menu-btn" onclick="switchTab('bestiary')">📚 Bestiário</button>
+<button class="menu-btn" id="btn-menu-monster-select" onclick="switchTab('monster-select')" style="display:none;">🎯 Seleção Monstros</button>
+<button class="menu-btn" onclick="switchTab('achievements')">🏆 Conquistas</button>
+<button class="menu-btn" onclick="switchTab('history')">📜 Histórico</button>
+<button class="menu-btn" onclick="switchTab('ranking')">🏅 Ranking</button>
+<button class="menu-btn" id="btn-menu-rebirth-ranking" onclick="switchTab('rebirth-ranking')" style="display:none;">🌟 Ranking Reborns</button>
+<button class="menu-btn" onclick="switchTab('easter-egg')">🥚 Easter Egg</button>
+<button class="menu-btn" onclick="switchTab('settings')">⚙️ Config.</button>
+</div>
+</div>
+</main>
+<!-- Painel Direito: Combate (Fixo) -->
+
+</div>
+<!-- Modal de Confirmação de Compra -->
+<div class="modal" id="modal-buy">
+<div class="modal-content">
+<h3 id="modal-item-name">Nome do Item</h3>
+<p id="modal-item-desc">Descrição</p>
+<p>Preço: <span class="gold" id="modal-item-price">0</span> Zeny</p>
+<div class="modal-actions">
+<button class="btn-primary" onclick="confirmBuy(window.currentBuyQty || 1)">Comprar</button>
+<button class="btn-action" id="modal-btn-equip" onclick="confirmBuyAndEquip(window.currentBuyQty || 1)" style="display:none;">Comprar &amp; Equipar</button>
+<button class="btn-secondary" onclick="closeModal('modal-buy')">Cancelar</button>
+</div>
+</div>
+</div>
+<!-- Modal de Mapa Principal -->
+<div class="modal" id="modal-main-map">
+<div class="modal-content" style="max-width: 640px;">
+<h3>🗺️ Mapa de Midgard</h3>
+<p style="font-size: 13px; color: var(--color-text-muted);">Sua jornada pelo mundo. Clique em um local desbloqueado para viajar.</p>
+<div id="main-map-container" style="display: flex; flex-direction: column; gap: 0; margin-top: 15px; max-height: 420px; overflow-y: auto; padding-right: 4px;">
+<!-- Preenchido via JS -->
+</div>
+<div class="modal-actions" style="margin-top: 20px;">
+<button class="btn-secondary" onclick="closeModal('modal-main-map')">Fechar</button>
+</div>
+</div>
+</div>
+<!-- Modal de Conquista com Prêmio -->
+<div class="modal" id="modal-reward">
+<div class="modal-content">
+<h3>🎉 Conquista Desbloqueada!</h3>
+<p id="modal-reward-desc">Você recebeu um prêmio aleatório:</p>
+<p class="gold" id="modal-reward-item" style="font-size: 1.2em; margin: 15px 0;">Ouro: 500</p>
+<div class="modal-actions">
+<button class="btn-primary" onclick="closeModal('modal-reward')">Coletar</button>
+</div>
+</div>
+</div>
+<!-- Modal de Chefe -->
+<div class="modal" id="modal-boss">
+<div class="modal-content" style="border-color: #e53e3e;">
+<h3 style="color: #e53e3e;">⚠️ CHEFE DISPONÍVEL!</h3>
+<p>Você atingiu os requisitos para enfrentar o Chefe deste ciclo.</p>
+<p>Os Chefes são muito mais fortes, mas concedem recompensas especiais permanentes!</p>
+<div class="modal-actions">
+<button class="btn-danger" onclick="startBossFight()">Enfrentar Chefe</button>
+<button class="btn-secondary" onclick="closeModal('modal-boss')">Continuar Farmando</button>
+</div>
+</div>
+</div>
+<!-- Modal de Derrota -->
+<div class="modal" id="modal-defeat">
+<div class="modal-content" style="border-color: #666;">
+<h3 style="color: #e53e3e;">💀 Você foi derrotado!</h3>
+<p id="modal-defeat-desc">Você perdeu 10% do seu Zeny.</p>
+<div class="modal-actions">
+<button class="btn-primary" onclick="closeModal('modal-defeat')">Continuar</button>
+</div>
+</div>
+</div>
+<!-- Modal de Confirmação Genérico -->
+<div class="modal" id="modal-confirm">
+<div class="modal-content">
+<h3 id="modal-confirm-title">Confirmação</h3>
+<p id="modal-confirm-msg">Tem certeza?</p>
+<div class="modal-actions">
+<button class="btn-primary" id="modal-confirm-ok">Confirmar</button>
+<button class="btn-secondary" onclick="closeModal('modal-confirm')">Cancelar</button>
+</div>
+</div>
+</div>
+
+<!-- Modal de Celebração de Reset -->
+<div class="modal" id="modal-reset-celebration">
+<div class="modal-content rc-modal-content">
+<div id="rc-body"></div>
+<div class="modal-actions" style="margin-top:16px;">
+<button class="btn-primary rc-close-btn" onclick="closeResetCelebration()">🚀 Continuar Aventura!</button>
+</div>
+</div>
+</div>
+
+<!-- Modal de Pedras (substituiu Modal de Cartas) -->
+<div class="modal" id="modal-card-slot">
+<div class="modal-content" style="max-width: 500px;">
+<h3>💎 Encrustar Pedra em Equipamento</h3>
+<p style="font-size:12px;color:#aaa;">Use a aba <b>💎 Pedras</b> na Bolsa para encrustar pedras nos equipamentos.</p>
+<div class="modal-actions" style="margin-top: 16px;">
+<button class="btn-secondary" onclick="closeModal('modal-card-slot')">Fechar</button>
+</div>
+</div>
+</div>
+
+<!-- Modal: Remover Pedra (substituiu Modal Remover Carta) -->
+<div class="modal" id="modal-remove-card">
+<div class="modal-content" style="max-width: 500px;">
+<h3>🔧 Remover Pedra do Equipamento</h3>
+<p style="font-size:12px;color:#aaa;">Use a aba <b>💎 Pedras</b> na Bolsa para gerenciar pedras encrustadas.</p>
+<div class="modal-actions" style="margin-top: 16px;">
+<button class="btn-secondary" onclick="closeModal('modal-remove-card')">Fechar</button>
+</div>
+</div>
+</div>
+<!-- Container de Notificação de Bônus (Desliza do topo) -->
+<div class="bonus-banner" id="bonus-notification">
+<span class="bonus-icon">💰</span> Bônus Monstruoso Ativado! +<span id="bonus-zeny">0</span> Zeny | +<span id="bonus-xp">0</span> XP
+    </div>
+<!-- Indicador de Controle Bluetooth/Gamepad -->
+<div id="gamepad-indicator">
+    <div class="gp-dot"></div>
+    <span id="gamepad-name-label">🎮 Controle</span>
+</div>
+
+<nav id="mobile-bottom-nav">
+<button class="mobile-nav-btn active" onclick="switchTab('combat')">
+<div class="icon">⚔️</div>
+<span>Batalha</span>
+</button>
+<button class="mobile-nav-btn" onclick="switchTab('inventory')">
+<div class="icon">🎒</div>
+<span>Bolsa</span>
+</button>
+<button class="mobile-nav-btn" onclick="switchTab('skills')">
+<div class="icon">✨</div>
+<span>Skills</span>
+</button>
+<button class="mobile-nav-btn" onclick="switchTab('shop')">
+<div class="icon">🏪</div>
+<span>Loja</span>
+</button>
+<button class="mobile-nav-btn" onclick="switchTab('menu')">
+<div class="icon">☰</div>
+<span>Menu</span>
+</button>
+</nav>
+</div>
+<div id="player-panel" style="display: none !important;">
+<div class="player-status-row">
+<div class="status-col">
+<div class="val" style="color: var(--color-primary); font-weight: bold;"><span id="hero-name">Herói</span></div>
+<div class="val">Lv: <span id="hero-lv">1</span></div>
+<div class="val gold">💰 <span id="hero-zeny">0</span></div>
+<div class="val gold">💎 <span id="prestige-points">0</span></div>
+</div>
+<div class="status-col flex-2">
+<!-- HP -->
+<div class="bar-label">HP: <span id="hero-hp">100</span> / <span id="hero-max-hp">100</span></div>
+<div class="bar-bg"><div class="bar-fill hp-fill" id="hero-hp-bar"></div></div>
+<!-- MP (Mana/Energy) -->
+<div class="bar-label">MP: <span id="hero-mp">50</span> / <span id="hero-max-mp">50</span></div>
+<div class="bar-bg"><div class="bar-fill mp-fill" id="hero-mp-bar"></div></div>
+<!-- XP -->
+<div class="bar-label">XP: <span id="hero-exp">0</span> / <span id="hero-next-exp">100</span></div>
+<div class="bar-bg"><div class="bar-fill exp-fill" id="hero-exp-bar"></div></div>
+</div>
+</div>
+<div class="player-status-row" style="margin-top: 5px;">
+<div class="status-col attr-box" style="width: 100%;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+<div class="attr-title" style="margin: 0;">Pontos Livres: <span class="gold" id="hero-points">0</span></div>
+<button class="btn-secondary" onclick="switchTab('attributes')" style="padding: 4px 8px; font-size: 10px;">Distribuir Atributos</button>
+</div>
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap;">
+<div class="attr-line" style="width: 30%;">ATK: <span id="hero-atk">5</span></div>
+<div class="attr-line" style="width: 30%;">MATK: <span id="hero-matk">5</span></div>
+<div class="attr-line" style="width: 30%;">DEF: <span id="hero-def">5</span></div>
+<div class="attr-line" style="width: 30%;">ESQUIVA: <span id="hero-flee">5</span></div>
+<div class="attr-line" style="width: 30%;">ACERTO: <span id="hero-hit">5</span></div>
+<div class="attr-line" style="width: 30%;">CRIT: <span id="hero-cri">0</span>%</div>
+<div class="attr-line" style="width: 30%;">SORTE: <span id="hero-luk-disp">1</span></div>
+<div class="attr-line" style="width: 30%;">XP+: <span id="hero-xpmult-disp">0</span>%</div>
+<div class="attr-line" style="width: 30%;">ZENY+: <span id="hero-zenymult-disp">0</span>%</div>
+</div>
+</div>
+<!-- Modal de Progresso Offline -->
+<div class="modal" id="modal-offline">
+  <div class="modal-content offline-modal-content">
+    <!-- Partículas decorativas -->
+    <div class="offline-particles" id="offline-particles"></div>
+    <!-- Cabeçalho -->
+    <div class="offline-header">
+      <div class="offline-moon-icon">🌙</div>
+      <h3 class="offline-title">PROGRESSO OFFLINE</h3>
+      <p class="offline-subtitle">Seus heróis lutaram enquanto você descansava!</p>
+    </div>
+    <!-- Tempo ausente -->
+    <div class="offline-time-badge">
+      <span class="offline-time-label">⏳ Tempo Ausente</span>
+      <span class="offline-time-value" id="offline-time-value">0h 0m</span>
+    </div>
+    <!-- Cards de recompensa -->
+    <div class="offline-rewards-grid">
+      <div class="offline-reward-card kills-card">
+        <div class="reward-icon">⚔️</div>
+        <div class="reward-label">Inimigos Derrotados</div>
+        <div class="reward-value" id="offline-kills-value">0</div>
+      </div>
+      <div class="offline-reward-card xp-card">
+        <div class="reward-icon">🌟</div>
+        <div class="reward-label">XP Ganho</div>
+        <div class="reward-value" id="offline-xp-value">0</div>
+      </div>
+      <div class="offline-reward-card zeny-card">
+        <div class="reward-icon">💰</div>
+        <div class="reward-label">Zeny Ganho</div>
+        <div class="reward-value" id="offline-zeny-value">0</div>
+      </div>
+      <div class="offline-reward-card rest-card" id="offline-rest-card" style="display:none;">
+        <div class="reward-icon">💤</div>
+        <div class="reward-label">Bônus de Descanso</div>
+        <div class="reward-value" id="offline-rest-value">0 XP</div>
+      </div>
+    </div>
+    <!-- Mensagem motivacional -->
+    <div class="offline-motivational" id="offline-motivational-msg">Continue sua jornada!</div>
+    <!-- Botão de fechar -->
+    <div class="modal-actions" style="margin-top:0;">
+      <button class="btn-primary offline-continue-btn" onclick="closeModal('modal-offline')">
+        ⚔️ Continuar Aventura!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Resumo de Sessão -->
+<div class="modal" id="modal-session-summary">
+  <div class="modal-content" style="max-width: 320px; text-align: center;">
+    <h3 style="color: var(--color-primary); margin-bottom: 10px;">📊 Resumo da Última Sessão</h3>
+    <p style="font-size: 12px; color: var(--color-text-muted); margin-bottom: 15px;">Bem-vindo de volta! Aqui está o que aconteceu enquanto você jogava na última sessão:</p>
+    <div style="background: var(--bg-panel); border: 1px solid #444; border-radius: 8px; padding: 10px; text-align: left; font-size: 13px; line-height: 1.6; margin-bottom: 15px;">
+      <div style="display:flex; justify-content:space-between;"><span>⏱️ Tempo:</span> <strong id="sess-time" class="gold">0m</strong></div>
+      <div style="display:flex; justify-content:space-between;"><span>💰 Zeny Ganho:</span> <strong id="sess-zeny" class="gold">0</strong></div>
+      <div style="display:flex; justify-content:space-between;"><span>🌟 XP Ganho:</span> <strong id="sess-exp" style="color:#2ecc71;">0</strong></div>
+      <div style="display:flex; justify-content:space-between;"><span>🎒 Itens Pegos:</span> <strong id="sess-loot" style="color:#e67e22;">0</strong></div>
+      <div style="display:flex; justify-content:space-between;"><span>🗼 Andares Torre:</span> <strong id="sess-tower" style="color:#9b59b6;">0</strong></div>
+    </div>
+    <button class="btn-primary" onclick="closeModal('modal-session-summary')" style="width: 100%;">Continuar Jornada</button>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- Modal de Engastes (Sockets) -->
+<div class="modal" id="modal-sockets">
+  <div class="modal-content" style="max-width: 520px;">
+    <h3 style="color: #f1c40f; margin-bottom: 12px;">💎 Sistema de Pedras (Engastes)</h3>
+    <div style="display: flex; gap: 10px; height: 300px;">
+      <div style="flex: 1; overflow-y: auto; background: #111; border-radius: 6px; padding: 8px; border: 1px solid #333;">
+        <div style="font-size: 11px; color: #aaa; margin-bottom: 6px;">Selecione o equipamento:</div>
+        <div id="socket-equip-list"></div>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 8px;">
+        <div style="background: #111; border-radius: 6px; padding: 8px; border: 1px solid #333; flex: 1; overflow-y: auto;">
+          <div style="font-size: 11px; color: #aaa; margin-bottom: 6px;">Slots do equipamento:</div>
+          <div id="socket-selected-equip"></div>
+        </div>
+        <div style="background: #111; border-radius: 6px; padding: 8px; border: 1px solid #333; flex: 1; overflow-y: auto;">
+          <div style="font-size: 11px; color: #aaa; margin-bottom: 6px;">Pedras disponíveis:</div>
+          <div id="socket-gem-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top: 12px;">
+      <button class="btn-secondary" onclick="closeModal('modal-sockets')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL: RECOMPENSA DE LOGIN DIÁRIO
+     ══════════════════════════════════════════ -->
+<div class="modal" id="modal-daily-login">
+  <div class="modal-content daily-login-content">
+    <div class="dl-particles" id="dl-particles"></div>
+    <div class="dl-header">
+      <div class="dl-icon">📅</div>
+      <h3 class="dl-title">LOGIN DIÁRIO</h3>
+      <p class="dl-subtitle">Recompensa do Dia <span id="dl-day-num" class="dl-day-badge">1</span></p>
+    </div>
+    <!-- Barra de streak -->
+    <div class="dl-streak-bar" id="dl-streak-bar"><!-- preenchido via JS --></div>
+    <!-- Card da recompensa -->
+    <div class="dl-reward-showcase">
+      <div class="dl-reward-glow" id="dl-reward-glow">✨</div>
+      <div class="dl-reward-name" id="dl-reward-name">Recompensa</div>
+      <div class="dl-reward-details" id="dl-reward-details"></div>
+    </div>
+    <div class="modal-actions" style="margin-top:0;">
+      <button class="btn-primary dl-collect-btn" onclick="closeModal('modal-daily-login')">🎁 Coletar Recompensa!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL: MISSÃO DE RETORNO
+     ══════════════════════════════════════════ -->
+<div class="modal" id="modal-return-mission">
+  <div class="modal-content return-mission-content">
+    <div class="rm-header">
+      <div class="rm-icon">📜</div>
+      <h3 class="rm-title">MISSÃO DE RETORNO</h3>
+      <p class="rm-subtitle">Os monstros se organizaram enquanto você esteve fora!</p>
+    </div>
+    <div class="rm-mission-card">
+      <div class="rm-mission-name" id="rm-mission-name">Derrote 50 Inimigos</div>
+      <div class="rm-mission-desc" id="rm-mission-desc">Complete para ganhar recompensas especiais!</div>
+      <div class="rm-progress-wrap">
+        <div class="rm-progress-bar-bg"><div class="rm-progress-bar-fill" id="rm-progress-fill" style="width:0%"></div></div>
+        <span class="rm-progress-text" id="rm-progress-text">0 / 50</span>
+      </div>
+    </div>
+    <div class="rm-rewards-preview">
+      <span class="rm-rew-label">🎁 Recompensas:</span>
+      <span class="rm-rew-items" id="rm-rewards-preview"></span>
+    </div>
+    <div class="modal-actions" style="margin-top:0;">
+      <button class="btn-primary rm-accept-btn" onclick="acceptReturnMission()">⚔️ Aceitar Missão!</button>
+      <button class="btn-secondary" onclick="closeModal('modal-return-mission')">Ignorar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL: SALA DA FAMA (HALL OF FAME)
+     ══════════════════════════════════════════ -->
+<div class="modal" id="modal-hall-of-fame">
+  <div class="modal-content hof-content">
+    <h3 class="hof-title">🏆 SALA DA FAMA</h3>
+    <p class="hof-subtitle">Suas melhores sessões offline de todos os tempos</p>
+    <div class="hof-list" id="hof-list"><!-- preenchido via JS --></div>
+    <div class="modal-actions" style="margin-top:12px;">
+      <button class="btn-secondary" onclick="closeModal('modal-hall-of-fame')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script src="game_complete.js"></script>
+
+    <div id="cinematic-achievement" class="hidden">
+        <div class="cinema-content">
+            <div class="cinema-icon" id="cinema-icon">🏆</div>
+            <h2 class="cinema-title" id="cinema-title">Conquista Desbloqueada</h2>
+            <p class="cinema-desc" id="cinema-desc">Descrição</p>
+        </div>
+    </div>
+
+</body>
+</html>
